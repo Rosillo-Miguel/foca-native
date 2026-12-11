@@ -1,0 +1,27 @@
+# Final de linha LF no repositório e na pasta de trabalho, no Windows e no Mac.
+# Sem isso, o Git do Windows (core.autocrlf=true) troca para CRLF e o Prettier acusa arquivos
+# inteiros como alterados.
+* text=auto eol=lf
+
+# Binários: o Git não mexe no conteúdo nem tenta mostrar diferença linha a linha.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.icns binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.mp3 binary
+*.mp4 binary
+*.wav binary
+*.m4a binary
+*.pdf binary
+*.zip binary
+*.jar binary
+*.keystore binary
+*.jks binary

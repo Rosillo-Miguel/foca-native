@@ -1,0 +1,102 @@
+import type { ConfigContext, ExpoConfig } from 'expo/config';
+
+// Variantes do app (docs/estrutura.md, seção 7). Cada uma tem nome, ID e esquema de link
+// próprios, para o Foca da loja e o de desenvolvimento conviverem no mesmo celular.
+export const APP_VARIANTS = ['development', 'preview', 'production'] as const;
+export type AppVariant = (typeof APP_VARIANTS)[number];
+
+type VariantInfo = {
+  name: string;
+  applicationId: string;
+  scheme: string;
+};
+
+const VARIANT_INFO: Record<AppVariant, VariantInfo> = {
+  development: {
+    name: 'Foca (Dev)',
+    applicationId: 'br.com.cessetembro.foca.dev',
+    scheme: 'foca-dev',
+  },
+  preview: {
+    name: 'Foca (Preview)',
+    applicationId: 'br.com.cessetembro.foca.preview',
+    scheme: 'foca-preview',
+  },
+  // Mesmo ID do app que já está nas lojas: o nativo chega como atualização do Foca atual.
+  production: {
+    name: 'Foca',
+    applicationId: 'br.com.cessetembro.foca',
+    scheme: 'foca',
+  },
+};
+
+// Sem APP_VARIANT, vale development: é o caso da sua máquina. Os perfis do eas.json definem
+// a variante sempre, então um build na nuvem nunca cai neste padrão.
+export function resolveVariant(value: string | undefined): AppVariant {
+  if (value === undefined || value === '') {
+    return 'development';
+  }
+  if ((APP_VARIANTS as readonly string[]).includes(value)) {
+    return value as AppVariant;
+  }
+  throw new Error(`APP_VARIANT inválida: "${value}". Use uma destas: ${APP_VARIANTS.join(', ')}.`);
+}
+
+// Função pura: recebe a variante e devolve a configuração inteira. É ela que os testes conferem.
+export function createAppConfig(variant: AppVariant): ExpoConfig {
+  const info = VARIANT_INFO[variant];
+
+  return {
+    name: info.name,
+    slug: 'foca-native',
+    version: '1.0.0',
+    orientation: 'portrait',
+    // Só iOS e Android. A lista fica explícita porque o react-dom continua instalado (o
+    // expo-router exige) e, sem ela, o Expo acrescentaria a web sozinho.
+    platforms: ['ios', 'android'],
+    // Só tema claro, como o Foca é hoje. No Android, quem aplica isto é o expo-system-ui.
+    userInterfaceStyle: 'light',
+    scheme: info.scheme,
+    icon: './assets/app/icon.png',
+    ios: {
+      bundleIdentifier: info.applicationId,
+      icon: './assets/app/expo.icon',
+    },
+    android: {
+      package: info.applicationId,
+      adaptiveIcon: {
+        backgroundColor: '#E6F4FE',
+        foregroundImage: './assets/app/android-icon-foreground.png',
+        backgroundImage: './assets/app/android-icon-background.png',
+        monochromeImage: './assets/app/android-icon-monochrome.png',
+      },
+      predictiveBackGestureEnabled: false,
+    },
+    plugins: [
+      'expo-router',
+      [
+        'expo-splash-screen',
+        {
+          backgroundColor: '#ffffff',
+          image: './assets/app/splash-icon.png',
+          imageWidth: 76,
+        },
+      ],
+      // O esquema gerado pelo dev client (exp+foca-native) só existe na variante de
+      // desenvolvimento; assim esses links nunca abrem o app de preview ou de produção.
+      ['expo-dev-client', { addGeneratedScheme: variant === 'development' }],
+    ],
+    experiments: {
+      typedRoutes: true,
+      reactCompiler: true,
+    },
+    // O app lê a variante daqui (via expo-constants), e não do process.env.
+    extra: {
+      variant,
+    },
+  };
+}
+
+export default function appConfig(_context: ConfigContext): ExpoConfig {
+  return createAppConfig(resolveVariant(process.env.APP_VARIANT));
+}
