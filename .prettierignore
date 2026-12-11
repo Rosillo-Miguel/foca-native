@@ -1,4 +1,5 @@
 # O Prettier já ignora o que está no .gitignore. Aqui ficam os arquivos versionados que ele não
 # deve reformatar: os gerados por ferramentas.
-package-lock.json
+pnpm-lock.yaml
 assets/app/expo.icon/
+docs/

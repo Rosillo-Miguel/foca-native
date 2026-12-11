@@ -2,8 +2,16 @@
   "name": "foca-native",
   "version": "1.0.0",
   "private": true,
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.28.0",
+      "onFail": "warn"
+    }
+  },
   "main": "expo-router/entry",
   "scripts": {
+    "preinstall": "node scripts/so-pnpm.mjs",
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
@@ -15,7 +23,7 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
   },
   "dependencies": {
     "expo": "~58.1.2",

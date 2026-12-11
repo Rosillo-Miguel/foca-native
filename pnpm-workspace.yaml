@@ -1,0 +1,23 @@
+# Configurações do pnpm, o gerenciador de pacotes do foca-native (docs/estrutura.md, seção 4).
+# O projeto não é monorepo: como no social-app do Bluesky, este arquivo só guarda configurações.
+
+# node_modules achatado, igual ao do npm, no lugar da árvore de links do pnpm. É o que o Bluesky
+# usa no mesmo SDK 58, e não alonga ainda mais os caminhos do build Android no Windows.
+nodeLinker: hoisted
+
+# Se o pnpm da máquina for de outra versão, baixa e usa a fixada em devEngines (package.json).
+pmOnFail: download
+
+# Quais pacotes podem rodar script na instalação. O pnpm recusa instalar enquanto algum que pede
+# não estiver nesta lista.
+allowBuilds:
+  # O script só compila do código-fonte quando se pede; o binário pronto vem no pacote
+  # @parcel/watcher-<sistema> (igual ao Bluesky).
+  '@parcel/watcher': false
+
+# Versões fixadas à mão.
+overrides:
+  # O react-native-worklets pede '*' e o pnpm instalaria a versão mais nova (0.89), enquanto o
+  # react-native 0.88 pede a 0.88.2. Fixar mantém tudo na versão do React Native do SDK 58.
+  # Revisar a cada atualização do SDK.
+  '@react-native/metro-config': '0.88.2'

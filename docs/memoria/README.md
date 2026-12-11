@@ -1,0 +1,15 @@
+# Memória do projeto — histórico das rodadas
+
+O `AGENTS.md` da raiz guarda só o que vale para qualquer tarefa. Aqui fica o histórico: o que cada
+rodada fez, provas e pendências. A distribuição é a mesma do `docs/memoria/` do foca-app.
+
+- Para achar o que já foi decidido sobre uma área: `grep -ril '<termo>' docs/memoria`.
+- Portas do servidor (RPCs, funções e quem chama cada uma): `docs/portas.md` do foca-app, enquanto o
+  banco e as funções morarem lá.
+- Rodada nova: arquivo `AAAA-MM-DD-assunto.md` nesta pasta + uma linha neste índice, no mês certo.
+- A data do arquivo é a primeira data do título da rodada; o arquivo traz também o que aconteceu depois
+  (correções, pendências resolvidas).
+
+## dezembro de 2026
+
+- 10/12 — FASE 00: ESQUELETO DO FOCA-NATIVE (template do Expo vira a base do Foca, com o Supabase como servidor; só estrutura, sem telas de produto; branch `feat/esqueleto`; Etapa 1 commitada em 11/12 e pnpm no lugar do npm) → [2026-12-10-fase-00-esqueleto.md](2026-12-10-fase-00-esqueleto.md)

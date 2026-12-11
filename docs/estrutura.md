@@ -2,7 +2,7 @@
 
 > **O que é este arquivo:** a explicação de cada pasta do foca-native: o que entra, o que não entra e por que a distribuição é esta. É a fonte da verdade do padrão, para pessoas e para o Claude Code (o `AGENTS.md` aponta para cá).
 >
-> **Status:** v1 de 10/12/2026, proposta para revisão do Miguel. Passa a valer quando for commitada na Etapa 1 do `docs/prompts/fase-00-esqueleto.md`. Mudou uma regra? Atualize este arquivo no mesmo PR.
+> **Status:** v1.1 de 11/12/2026. A v1, de 10/12/2026, foi commitada na Etapa 1 do `docs/prompts/fase-00-esqueleto.md`; os ajustes do Miguel de 11/12 estão na seção 13. Mudou uma regra? Atualize este arquivo no mesmo PR.
 
 ## Sumário
 
@@ -38,6 +38,7 @@ foca-native/
 ├── __e2e__/               Testes ponta a ponta (Maestro): o app de verdade num emulador
 ├── __mocks__/             Imitações de pacotes externos para os testes (o Jest usa sozinho)
 ├── __tests__/             Testes de integração: várias partes juntas
+├── .claude/               Configuração do Claude Code no projeto (plugins e o gatilho da memória)
 ├── .github/workflows/     Conferência automática em cada PR (lint, tipos, testes)
 ├── .husky/                Conferência antes de cada commit (só os arquivos alterados)
 ├── assets/
@@ -46,6 +47,7 @@ foca-native/
 ├── docs/
 │   ├── estrutura.md       Este documento
 │   ├── como-rodar.md      Preparar o PC/Mac, configurar o .env.local e abrir o app
+│   ├── memoria/           Histórico das rodadas: um .md por rodada + o índice (README.md)
 │   └── prompts/           Prompts das fases para o Claude Code, um .md por fase
 ├── jest/                  Configuração dos testes e utilitários (render com providers)
 ├── patches/               Correções em libs de terceiros + explicação de cada uma
@@ -62,12 +64,13 @@ foca-native/
 │   ├── env/               Variáveis de ambiente validadas + informações do app e do aparelho
 │   ├── storage/           Dados guardados no aparelho, com tipos
 │   └── types/             Tipos compartilhados e tipos gerados do banco
-├── AGENTS.md              Regras para o Claude Code (resumo deste documento)
-├── CLAUDE.md              Só aponta para o AGENTS.md
+├── AGENTS.md              Memória do projeto para o Claude Code: o que vale para qualquer tarefa
+├── CLAUDE.md              Só importa o AGENTS.md (igual ao foca-app)
 ├── app.config.ts          Configuração do app (nome, IDs, ícones, plugins) por variante
 ├── eas.json               Perfis de build: development, preview, production
 ├── eslint.config.js       Lint, incluindo as regras do padrão
-└── package.json           Dependências e comandos (npm run …)
+├── package.json           Dependências e comandos (pnpm …)
+└── pnpm-workspace.yaml    Configurações do pnpm (não é monorepo) e a lista de patches
 ```
 
 Pastas com regra já definida, mas que só nascem com o primeiro arquivo: `assets/images/`, `assets/icons/`, `jest/mocks/`, `src/lib/hooks/`, `src/state/`, `modules/` e `plugins/` (seções 4 e 5).
@@ -87,6 +90,7 @@ O social-app do Bluesky é um app grande em React Native e Expo, de código aber
 | Tela complexa vira pasta com `components/` próprio | O que só uma tela usa fica com ela |
 | Teste ao lado do código e `README.md` dentro da feature grande | Quem mexe na feature acha tudo junto |
 | Cada patch com um `.patch.md` explicando o motivo | Ninguém mantém uma correção que não entende |
+| pnpm, com `nodeLinker: hoisted` e patches pelo próprio pnpm (`pnpm patch`) | Decisão do Miguel de 11/12/2026: o npm não é o gerenciador do projeto. O Bluesky usa essa configuração no mesmo SDK 58 |
 | Import absoluto (lá `#/`, aqui `@/`) | Acaba o `../../../` |
 | `AGENTS.md` com as regras e `CLAUDE.md` apontando para ele | O Claude Code segue o padrão sem precisar repetir no prompt |
 | TanStack Query para dados do servidor e zod para validar | Ferramentas maduras, que o Bluesky usa em produção |
@@ -102,7 +106,7 @@ O social-app do Bluesky é um app grande em React Native e Expo, de código aber
 | Lingui (macros e etapa de compilação) | i18next + react-i18next | Mais exemplos na internet e nenhuma etapa extra; os textos ficam em JSON simples |
 | ALF, um design system próprio publicado como pacote | `theme/` com tokens + `StyleSheet` do React Native | Um design system próprio é um projeto à parte; tokens resolvem e funcionam com qualquer exemplo da documentação |
 | MMKV para guardar dados no aparelho | `expo-sqlite/kv-store` | É o mesmo motor que o guia oficial do Expo usa para a sessão do Supabase: um motor só, mantido pela Expo |
-| pnpm e oxlint | npm e ESLint (via `expo lint`) | O projeto já nasceu com npm; o ESLint é o padrão documentado pelo Expo |
+| oxlint | ESLint (via `expo lint`) | O ESLint é o padrão documentado pelo Expo |
 | iOS, Android e web | Só iOS e Android | A web do aluno continua sendo o foca-app e o admin continua web |
 
 ### 3.2 Os princípios
@@ -136,7 +140,12 @@ O social-app do Bluesky é um app grande em React Native e Expo, de código aber
 
 ### `docs/`
 
-- **O que é:** documentação geral: este arquivo, o `como-rodar.md` e a pasta `prompts/` (um `.md` por fase, que é como o Miguel organiza os prompts para o Claude Code).
+- **O que é:** documentação geral: este arquivo, o `como-rodar.md`, a pasta `prompts/` (um `.md` por fase, que é como o Miguel organiza os prompts para o Claude Code) e a pasta `memoria/`.
+- **`memoria/`** (decisão do Miguel de 11/12/2026: mesma distribuição do `docs/memoria/` do foca-app):
+  - o histórico das rodadas: o que cada uma fez, provas e pendências;
+  - um arquivo por rodada, `AAAA-MM-DD-assunto.md`, com a primeira data da rodada, e uma linha no índice `memoria/README.md`, no mês certo;
+  - o arquivo da rodada recebe também o que aconteceu depois (correções, pendências resolvidas);
+  - o `AGENTS.md` guarda só o que vale para qualquer tarefa. O resto vai para cá.
 - **Não entra:** documentação de uma feature só. Ela fica no `README.md` da própria feature.
 
 ### `__tests__/`
@@ -165,12 +174,16 @@ O social-app do Bluesky é um app grande em React Native e Expo, de código aber
 
 ### `patches/`
 
-- **O que é:** correções em libs de terceiros, feitas com o `patch-package` e aplicadas sozinhas a cada `npm install`.
-- **Regras:** cada `.patch` tem um `.patch.md` do lado dizendo o que corrige, o link da issue ou do PR oficial e quando pode ser removido. Patch é o último recurso: antes, tente atualizar a lib ou contornar no nosso código.
+- **O que é:** correções em libs de terceiros, feitas com o próprio pnpm (`pnpm patch` e `pnpm patch-commit`, como no Bluesky) e aplicadas sozinhas a cada `pnpm install`. A lista fica em `patchedDependencies`, no `pnpm-workspace.yaml`.
+- **Quando o patch é a primeira escolha** (decisão do Miguel de 11/12/2026): quando o erro está na lib e corrigi-lo no nosso código exigiria deixar algo fixo no código ou uma mudança específica demais, que piora o código. Exemplos: uma sequência de `if/else`, uma interface ou uma classe que só existiriam para contornar a lib, ou qualquer desvio que quebre o caminho dos dados já estabelecido. Se um patch resolve, o patch vem primeiro.
+- **Nos outros casos, patch é o último recurso:** antes, tente atualizar a lib ou resolver no nosso código.
+- **Regras:** cada `.patch` tem um `.patch.md` do lado dizendo o que corrige, por que o patch foi escolhido, o link da issue ou do PR oficial e quando pode ser removido.
 
 ### `scripts/`
 
-- **O que é:** scripts de manutenção, rodados com `npm run`. Hoje: `gen-types.mjs`, que gera `src/types/database.ts` a partir do banco.
+- **O que é:** scripts de manutenção, rodados com `pnpm <comando>`. Hoje:
+  - `so-pnpm.mjs`: roda antes de cada instalação (`preinstall`) e faz falhar, com uma mensagem clara, a instalação feita pelo npm, yarn ou bun;
+  - `gen-types.mjs`: gera `src/types/database.ts` a partir do banco.
 - **Regra:** script em Node (`.mjs`), nunca em bash ou PowerShell, para rodar igual no Windows e no Mac.
 
 ### `supabase/`
@@ -192,7 +205,8 @@ As travas automáticas. Ver a seção 9.8.
 |---|---|
 | `app.config.ts` | Configuração do app em TypeScript. Lê `APP_VARIANT` e monta nome, IDs e esquema de link de cada variante (seção 7) |
 | `eas.json` | Perfis de build no EAS; cada perfil define o seu `APP_VARIANT` |
-| `AGENTS.md` / `CLAUDE.md` | Regras para o Claude Code. O `CLAUDE.md` só contém `@AGENTS.md` |
+| `AGENTS.md` / `CLAUDE.md` | Iguais aos do foca-app (decisão do Miguel de 11/12/2026). O `AGENTS.md` é a memória do projeto: só o que vale para qualquer tarefa, com o histórico em `docs/memoria/`. O `CLAUDE.md` tem a nota padrão e a linha `@AGENTS.md`, e nunca recebe conteúdo. Se receber (num merge com uma branch antiga, por exemplo), o gatilho `.claude/hooks/memoria-agents.mjs` move esse conteúdo para o `AGENTS.md` ao abrir a sessão do Claude Code |
+| `package.json` / `pnpm-workspace.yaml` | Dependências e comandos / configurações do pnpm: `nodeLinker: hoisted`, os pacotes que podem rodar script na instalação (`allowBuilds`), versões fixadas (`overrides`) e patches (`patchedDependencies`). O `devEngines` do `package.json` fixa a versão do pnpm |
 | `.env.example` / `.env.local` | O primeiro vai para o git só com os nomes das variáveis; o segundo é seu, com os valores, e nunca vai para o git |
 | `.gitattributes` / `.editorconfig` | Final de linha LF e indentação iguais no Windows e no Mac. Sem isso, o Prettier acusa arquivos inteiros como alterados no Windows |
 | `.nvmrc` | Versão do Node do projeto |
@@ -313,7 +327,7 @@ As travas automáticas. Ver a seção 9.8.
 
 ### `src/types/`: tipos compartilhados
 
-- `database.ts`: gerado a partir do banco com `npm run gen:types`. Não se edita à mão.
+- `database.ts`: gerado a partir do banco com `pnpm gen:types`. Não se edita à mão.
 - `index.ts`: atalhos (`Tables<'cursos'>`, `Enums<…>`) e tipos usados por várias features.
 - **Não entra:** tipo de uma feature só, que fica em `features/x/types.ts`.
 
@@ -339,7 +353,7 @@ supabase/
 
 - Não crie migration nem função aqui. Mudança no banco continua sendo PR no foca-app.
 - Não rode `supabase link`, `supabase db push` nem `supabase functions deploy` a partir deste repositório.
-- Os tipos (`src/types/database.ts`) vêm do foca-dev, com `npm run gen:types` (só leitura).
+- Os tipos (`src/types/database.ts`) vêm do foca-dev, com `pnpm gen:types` (só leitura).
 
 **Por que esperar:** se os dois repositórios tiverem migrations do mesmo banco, o banco fica com duas histórias e o `supabase db push` quebra. A mudança tem que acontecer de uma vez só.
 
@@ -384,7 +398,7 @@ Critério para entrar: ser a opção recomendada pela documentação oficial ou 
 | Maestro | Testes ponta a ponta | Testes em YAML simples; usado pelo Bluesky | https://maestro.dev |
 | ESLint (`expo lint`) + Prettier | Padrão de código | Configuração oficial do Expo | https://docs.expo.dev/guides/using-eslint/ |
 | Husky + lint-staged | Conferência no commit | As duas ferramentas mais usadas para isso | https://typicode.github.io/husky/ |
-| patch-package | Correções em libs | O padrão para quem usa npm | https://github.com/ds300/patch-package |
+| pnpm | Gerenciador de pacotes e correções em libs (`pnpm patch`) | Decisão do Miguel de 11/12/2026; o Bluesky usa no mesmo SDK, e o patch vem no próprio pnpm, sem pacote extra | https://pnpm.io |
 | Supabase CLI | Gerar os tipos; no futuro, as migrations | Ferramenta oficial | https://supabase.com/docs/guides/local-development |
 | EAS (Build e Submit) | Builds na nuvem e envio às lojas | Serviço oficial da Expo; por enquanto o projeto só tem o `eas.json` | https://docs.expo.dev/eas/ |
 
@@ -416,8 +430,10 @@ Entram depois, com a primeira tela que precisar: react-hook-form (formulários, 
 | Teste de uma peça | Ao lado dela: `X.test.ts(x)` |
 | Teste de várias partes juntas | `__tests__/` |
 | Teste no app de verdade | `__e2e__/` |
-| Correção numa lib de terceiros | `patches/` + `.patch.md` |
+| Correção numa lib de terceiros | `patches/` + `.patch.md` (seção 4, `patches/`: quando o patch vem primeiro) |
 | Script de manutenção | `scripts/` (Node) |
+| Histórico de uma rodada (o que foi feito, provas, pendências) | `docs/memoria/AAAA-MM-DD-assunto.md` + uma linha no índice |
+| Regra que vale para qualquer tarefa | `AGENTS.md` (nunca no `CLAUDE.md`) |
 | Configuração nativa (permissão, manifest, Info.plist) | `app.config.ts` ou `plugins/`, nunca `ios/` ou `android/` |
 
 ### 9.2 Direção das importações
@@ -497,13 +513,13 @@ app ──► screens ──► features ──► components ──► theme ·
 - Toda função de `api.ts`, `utils.ts`, `lib/`, `env/` e `storage/` tem teste. Componente com comportamento (estado, toque) tem teste.
 - Teste não acessa rede nem banco: o Supabase e o `fetch` são imitados.
 - Telas e componentes são renderizados com `renderWithProviders` (`jest/test-utils.tsx`).
-- Comandos: `npm test`, `npm run test:watch` e `npm run test:coverage`.
+- Comandos: `pnpm test`, `pnpm test:watch` e `pnpm test:coverage`.
 
 ### 9.8 Travas automáticas (decisão de 10/12/2026: no commit e no GitHub)
 
 - **Antes de cada commit** (Husky + lint-staged): formata e roda o lint só nos arquivos alterados. Se falhar, o commit não acontece: corrija e commite de novo.
-- **Em cada PR** (GitHub Actions): `npm run lint`, `npm run typecheck` e `npm test`. Se ficar vermelho, não dá merge.
-- **Na sua máquina, tudo de uma vez:** `npm run check`.
+- **Em cada PR** (GitHub Actions): `pnpm lint`, `pnpm typecheck` e `pnpm test`. Se ficar vermelho, não dá merge.
+- **Na sua máquina, tudo de uma vez:** `pnpm check`.
 - O workflow já fica pronto no repositório e passa a rodar quando o projeto estiver no GitHub. Criar o repositório na organização cess-tech é com o Kadu, que é o owner.
 
 ### 9.9 Segredos
@@ -515,13 +531,13 @@ app ──► screens ──► features ──► components ──► theme ·
 ## 10. Passo a passo: funcionalidade nova (exemplo: Certificados)
 
 1. **Servidor primeiro.** A tabela, view ou RPC existe e tem RLS? Se não, a migration vai para o foca-app (enquanto a `supabase/` estiver inativa).
-2. **Tipos.** `npm run gen:types` atualiza o `src/types/database.ts`.
+2. **Tipos.** `pnpm gen:types` atualiza o `src/types/database.ts`.
 3. **Feature.** Em `src/features/certificados/`: `api.ts` → `queries.ts` → `components/` → `index.ts`, com os testes.
 4. **Textos.** `src/locale/locales/pt-BR/certificados.json`.
 5. **Tela.** `src/screens/Certificados/`, usando os hooks e as peças da feature.
 6. **Rota.** Arquivo fino em `src/app/` (ex.: `certificados.tsx`).
 7. **Assets.** Imagens e ícones novos em `assets/` (sem Base64), dizendo no PR onde são referenciados.
-8. **Conferência.** `npm run check` verde → commit → PR.
+8. **Conferência.** `pnpm check` verde → commit → PR.
 
 ## 11. O que fica fora deste esqueleto (e onde entra)
 
@@ -549,3 +565,9 @@ app ──► screens ──► features ──► components ──► theme ·
 ## 13. Histórico de decisões
 
 - **10/12/2026, v1 (Miguel):** distribuição inspirada no social-app do Bluesky; esqueleto só com a estrutura (sem telas de produto); pasta `supabase/` criada completa e inativa, com a mudança das migrations numa fase própria com o Kadu; travas no commit e no GitHub; nomes mistos (estrutura em inglês, negócio em português).
+- **11/12/2026, v1.1 (Miguel, depois da Etapa 1):**
+  - pnpm no lugar do npm (o bun era a alternativa; o npm não pode ser o gerenciador do projeto);
+  - patches pelo próprio pnpm (`pnpm patch`) e uma regra nova: o patch vem primeiro quando a alternativa seria deixar algo fixo ou específico demais no nosso código;
+  - memória em `docs/memoria/`, com a mesma distribuição do foca-app;
+  - `AGENTS.md` e `CLAUDE.md` iguais aos do foca-app, com o gatilho da memória (entram na Etapa 5).
+  - **Esclarecimento sobre `src/app/`:** ele não guarda telas nem funcionalidades finais, só junta o que vem das outras pastas, como o `App.tsx`, o `Navigation.tsx` e o `routes.ts` do Bluesky, e pode guardar a splash. O jeito de encaixar isso no Expo Router fica para a Etapa 3: lá, todo arquivo de `src/app/` vira rota.

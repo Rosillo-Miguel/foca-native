@@ -108,8 +108,16 @@ module.exports = defineConfig([
     },
   },
   {
-    // Regra 5, exceção: o logger é o único lugar que escreve no console.
+    // Regra 5, exceção: o logger é o único lugar do app que escreve no console.
     files: ['src/lib/logger.ts'],
+    rules: {
+      'no-console': 'off',
+    },
+  },
+  {
+    // Regra 5, exceção: os scripts de manutenção rodam no terminal, fora do app, e falam com
+    // quem os rodou pelo console. O logger do app não existe ali.
+    files: ['scripts/**/*.{js,mjs}'],
     rules: {
       'no-console': 'off',
     },

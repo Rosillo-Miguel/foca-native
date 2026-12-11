@@ -3,6 +3,12 @@
 # dependencies
 node_modules/
 
+# o gerenciador é o pnpm: o lockfile do projeto é o pnpm-lock.yaml
+package-lock.json
+yarn.lock
+bun.lock
+bun.lockb
+
 # Expo
 .expo/
 dist/
