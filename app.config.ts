@@ -85,6 +85,12 @@ export function createAppConfig(variant: AppVariant): ExpoConfig {
       // O esquema gerado pelo dev client (exp+foca-native) só existe na variante de
       // desenvolvimento; assim esses links nunca abrem o app de preview ou de produção.
       ['expo-dev-client', { addGeneratedScheme: variant === 'development' }],
+      // Guarda a sessão do Supabase (src/lib/supabase.ts) e as preferências do aparelho
+      // (src/storage/). Opções padrão.
+      'expo-sqlite',
+      // Idioma do aparelho (src/locale/). Opções padrão: a lista de idiomas para a escolha por
+      // app nas configurações do sistema entra quando houver um segundo idioma.
+      'expo-localization',
     ],
     experiments: {
       typedRoutes: true,

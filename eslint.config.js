@@ -43,7 +43,8 @@ module.exports = defineConfig([
   expoConfig,
   eslintPluginPrettierRecommended,
   {
-    ignores: ['dist/*', 'coverage/*', '.expo/*', 'android/*', 'ios/*'],
+    // src/types/database.ts é gerado pelo pnpm gen:types, no formato do Supabase.
+    ignores: ['dist/*', 'coverage/*', '.expo/*', 'android/*', 'ios/*', 'src/types/database.ts'],
   },
   {
     // O resolvedor de TypeScript entende os atalhos @/ do tsconfig. Sem ele, as regras de

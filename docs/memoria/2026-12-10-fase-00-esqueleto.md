@@ -1,4 +1,4 @@
-## FASE 00: ESQUELETO DO FOCA-NATIVE (10/12/2026; conduzida pelo Miguel; branch `feat/esqueleto`; sem banco; Etapa 1 commitada em 11/12; Etapas 2 a 5 PENDENTES)
+## FASE 00: ESQUELETO DO FOCA-NATIVE (10/12/2026; conduzida pelo Miguel; branch `feat/esqueleto`; sem banco; Etapa 1 commitada em 11/12; Etapa 2 feita em 11/12, aguardando commit; Etapas 3 a 5 PENDENTES)
 
 ### Contexto
 
@@ -86,18 +86,84 @@
 
 5. **`src/app/` só compõe:** não guarda telas nem funcionalidades finais, só junta o que vem das outras pastas
    (no Bluesky, `App.tsx`, `Navigation.tsx` e `routes.ts`), e pode guardar a splash.
-   - **PENDENTE:** no Expo Router todo arquivo de `src/app/` vira rota. O `expo-router` 58 não tem opção
-     para ignorar arquivos; a opção `root`, que mudaria a pasta das rotas, vem no esquema do plugin com
-     "Avoid using this property". O Miguel decide o formato antes da Etapa 3.
+   - No Expo Router todo arquivo de `src/app/` vira rota. O `expo-router` 58 não tem opção para ignorar
+     arquivos; a opção `root`, que mudaria a pasta das rotas, vem no esquema do plugin com "Avoid using
+     this property".
+   - **Decisão do Miguel (11/12, opção A):** fica o padrão do Expo Router. O `_layout.tsx` da raiz faz o
+     papel do `App.tsx` (providers, splash e ErrorBoundary), os `_layout.tsx` dos grupos fazem o do
+     `Navigation.tsx`, e não há `routes.ts`, porque o `typedRoutes` gera os tipos. Uma splash animada, se
+     vier, fica fora do `src/app/`. Registrado na seção 5 do `docs/estrutura.md`.
+
+### Respostas do Miguel antes da Etapa 2 (11/12, commit dos ajustes: `ec8ac4f`)
+
+1. `src/app/`: opção A (item 5 acima).
+2. Patches com o `pnpm patch`, no lugar do `patch-package`: ok.
+3. Prettier: o Miguel pôs a pasta `docs/` no `.prettierignore`.
+4. **Versões no `eas.json`:** fixadas agora, num perfil `base` que os três perfis herdam (`extends`):
+   Node `26.14.0` (o mesmo da máquina; o `.nvmrc` diz só `26`) e pnpm `12.28.0` (o mesmo do `devEngines`).
+   Os campos `node` e `pnpm` são do esquema do `eas.json` (https://docs.expo.dev/eas/json/). O `eas.json`
+   não aceita comentário, então o porquê fica aqui e na seção 4 do `docs/estrutura.md`.
+
+### Etapa 2: fundações do `src/` (11/12)
+
+- **Pacotes** (`pnpm expo install`): `@supabase/supabase-js` 2.120, `expo-sqlite`, `@tanstack/react-query`
+  5.108, `i18next` 27, `react-i18next` 18, `expo-localization`, `zod` 4, `expo-application` e
+  `expo-network`. Plugins `expo-sqlite` e `expo-localization` no `app.config.ts`, com as opções padrão.
+- **Feito:**
+  - `src/env/` (`schema.ts` com o zod + `index.ts`);
+  - `src/theme/` (tokens, tema claro, `useTheme()` e `navigationTheme`);
+  - `src/locale/` (pt-BR, `common` e `errors`, chaves com tipo);
+  - `src/storage/` (síncrono, prefixo `foca.`) + `__mocks__/expo-sqlite/kv-store.ts`;
+  - `src/types/` (`database.ts` provisório no formato do `supabase gen types`);
+  - `src/lib/` (`supabase.ts`, `queryClient.ts`, `logger.ts` e `errors.ts`);
+  - componentes `Text`, `Button`, `Screen`, `Loading` e `ErrorView`;
+  - `renderWithProviders`, `.env.example` e `assets/fonts/README.md`.
+- **Decisões técnicas:**
+  - **`supabase.ts`:** igual ao guia, com uma diferença: a URL e a chave vêm do `@/env`, porque o
+    `process.env` só é lido lá.
+  - **Variante nos testes:** o `jest-expo` imita o manifesto vazio. O `__mocks__/expo-constants.ts`
+    entrega o `createAppConfig('development')`, a mesma configuração da máquina.
+  - **Lista de variantes repetida em `src/env/schema.ts`:** o `app.config.ts` não entra no app. Um teste
+    confere que as duas listas são iguais.
+  - **Paleta com os nomes do `estrutura.md`:** turquesaClaro, laranjaPastel, magenta, carmim, azure e
+    azul. O foca-app (`_referencia/cores.css`) chama as mesmas cores de gelo, amarelo, magenta,
+    vermelho, verde-mar e marinho, e tem uma sétima, laranja `#ec8e5d`. Os cinzas e as sombras vêm do
+    foca-app.
+  - **Chaves de texto em inglês nos namespaces genéricos** (`common:retry`, `errors:network`). Segue a
+    regra 1 da seção 9.3, e os códigos do `AppError` são as próprias chaves de `errors.json`. Os
+    namespaces de negócio terão chaves em português.
+  - **i18next:** instância própria (`createInstance`), `fallbackLng` explícito (o padrão do i18next 27
+    passou a ser `false`) e `initAsync: false`, porque os textos já estão no app.
+  - **`errors.ts`:** o status de cada código do PostgREST e do Postgres segue a tabela da documentação
+    do PostgREST. O supabase-js devolve o erro do banco sem o status, e o erro de rede vem como
+    `TypeError: Network request failed` com `code` vazio.
+  - **React Query:** `staleTime` padrão de 5 minutos (cota de tráfego do Supabase), até 2 novas
+    tentativas e nenhuma em erro 4xx. O foco e a internet usam `setEventListener` ao carregar o
+    arquivo.
+  - **Logger:** console só em desenvolvimento; nenhum destino nos testes nem em produção (o Sentry entra
+    ali).
+  - **`storage`:** usa as funções síncronas do kv-store. O esquema do app ainda não tem chave, e o teste
+    usa um esquema próprio.
+  - **`database.ts`:** fora do Prettier e do ESLint, porque é gerado. Sem o `__InternalSupabase`, porque
+    a versão do PostgREST do foca-dev só vem com a geração de verdade.
+- **Prova:** `pnpm check` verde (lint, tipos e 92 testes em 10 arquivos); `pnpm format:check` verde;
+  `pnpm dlx expo-doctor` 20/20; `pnpm expo install --check` em dia; `pnpm install --frozen-lockfile`
+  passa.
+- **Aviso do pnpm 12:** "Packages awaiting approval: expo-sqlite skills". O `expo-sqlite` traz uma skill
+  para agentes (`skills/expo-sqlite/SKILL.md`), e o pnpm pede aprovação para instalá-la. A instalação
+  segue normalmente. Ficou pendente, sem aprovar nem negar: é decisão do Miguel.
 
 ### Pendências
 
 - Confirmar a autorização do `pnpm gen:types` (Etapa 4).
-- O Miguel preenche o `.env.local` depois que a Etapa 2 criar o `.env.example`.
-- O formato do `src/app/` (item 5 acima).
+- O Miguel preenche o `.env.local` a partir do `.env.example` (criado na Etapa 2) antes do
+  `expo run:android` da Etapa 3.
+- A skill do `expo-sqlite` que o pnpm quer instalar: aprovar ou negar (`pnpm approve`).
+- Os nomes da paleta (os do `estrutura.md` ou os do foca-app) e os textos de `errors.json`, que são
+  provisórios.
+- **Na Etapa 3, no emulador:** o `Intl.PluralRules` do Hermes (o i18next usa) e as variáveis do
+  `.env.local` chegando ao app.
 - **JDK 25:** o JDK da máquina é o 25 (o JBR do Android Studio), e a documentação recomenda o 17. Ver na
   Etapa 3, no `expo run:android`.
-- **Versões no `eas.json`:** fixar a do pnpm e a do Node nos perfis do `eas.json` na fase de publicação,
-  junto com o `appVersionSource`.
-- **Prettier no `docs/estrutura.md`:** o `pnpm format:check` acusa o arquivo (alinhamento das tabelas, só
-  espaços). Está esperando o Miguel decidir.
+- **`appVersionSource` no `eas.json`:** fica para a fase de publicação. Ao atualizar o Node ou o pnpm da
+  máquina, atualizar também o perfil `base` do `eas.json` e o `devEngines`.

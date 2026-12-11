@@ -3,3 +3,5 @@
 pnpm-lock.yaml
 assets/app/expo.icon/
 docs/
+# Gerado pelo pnpm gen:types, no formato do Supabase.
+src/types/database.ts

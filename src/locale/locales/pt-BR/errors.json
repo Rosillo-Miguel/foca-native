@@ -1,0 +1,11 @@
+{
+  "title": "Algo deu errado",
+  "network": "Sem conexão com a internet. Confira a sua conexão e tente de novo.",
+  "unauthorized": "A sua sessão terminou. Entre de novo para continuar.",
+  "forbidden": "Você não tem acesso a este conteúdo.",
+  "notFound": "Não encontramos o que você procurou.",
+  "conflict": "Essa informação já existe.",
+  "badRequest": "Não foi possível concluir o pedido. Confira os dados e tente de novo.",
+  "server": "O servidor não respondeu como esperado. Tente de novo em alguns minutos.",
+  "unknown": "Não foi possível concluir agora. Tente de novo."
+}

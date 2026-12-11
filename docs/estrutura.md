@@ -204,7 +204,7 @@ As travas automáticas. Ver a seção 9.8.
 | Arquivo | Para quê |
 |---|---|
 | `app.config.ts` | Configuração do app em TypeScript. Lê `APP_VARIANT` e monta nome, IDs e esquema de link de cada variante (seção 7) |
-| `eas.json` | Perfis de build no EAS; cada perfil define o seu `APP_VARIANT` |
+| `eas.json` | Perfis de build no EAS; cada perfil define o seu `APP_VARIANT` e herda do perfil `base` as versões fixas do Node e do pnpm, as mesmas da sua máquina |
 | `AGENTS.md` / `CLAUDE.md` | Iguais aos do foca-app (decisão do Miguel de 11/12/2026). O `AGENTS.md` é a memória do projeto: só o que vale para qualquer tarefa, com o histórico em `docs/memoria/`. O `CLAUDE.md` tem a nota padrão e a linha `@AGENTS.md`, e nunca recebe conteúdo. Se receber (num merge com uma branch antiga, por exemplo), o gatilho `.claude/hooks/memoria-agents.mjs` move esse conteúdo para o `AGENTS.md` ao abrir a sessão do Claude Code |
 | `package.json` / `pnpm-workspace.yaml` | Dependências e comandos / configurações do pnpm: `nodeLinker: hoisted`, os pacotes que podem rodar script na instalação (`allowBuilds`), versões fixadas (`overrides`) e patches (`patchedDependencies`). O `devEngines` do `package.json` fixa a versão do pnpm |
 | `.env.example` / `.env.local` | O primeiro vai para o git só com os nomes das variáveis; o segundo é seu, com os valores, e nunca vai para o git |
@@ -218,6 +218,11 @@ As travas automáticas. Ver a seção 9.8.
 ### `src/app/`: rotas
 
 - **O que é:** cada arquivo é um endereço do app (Expo Router). Um `_layout.tsx` define a navegação daquele nível (pilha, abas). Pastas entre parênteses, como `(auth)` e `(app)`, organizam sem aparecer no endereço.
+- **Papel (decisão do Miguel de 11/12/2026):** `src/app/` não guarda telas nem funcionalidades finais. Ele só junta o que vem das outras pastas, o papel que no Bluesky é do `App.tsx`, do `Navigation.tsx` e do `routes.ts`. Aqui, seguindo o padrão do Expo Router:
+  - o `_layout.tsx` da raiz faz o papel do `App.tsx`: providers, controle da splash e ErrorBoundary;
+  - os `_layout.tsx` dos grupos fazem o papel do `Navigation.tsx`: pilha, abas e proteção de rota;
+  - o `routes.ts` não existe, porque o Expo Router gera os tipos das rotas sozinho (`typedRoutes`);
+  - a splash nativa vem do plugin `expo-splash-screen` (no `app.config.ts`), e o `_layout.tsx` da raiz a esconde quando o app está pronto. Se um dia vier uma splash animada, o componente dela fica fora do `src/app/` e o `_layout.tsx` o usa.
 - **O que entra:** arquivos de rota finos, que importam a tela de `src/screens/` e, no máximo, definem opções de navegação. O `_layout.tsx` da raiz é o único lugar que monta os providers globais.
 - **O que não entra:** componente, hook, função ou estilo. Todo arquivo em `src/app/` vira rota, então qualquer outra coisa ali vira uma tela fantasma.
 - **Nomes:** minúsculas, em português e com hífen, porque viram o endereço: `meus-conteudos.tsx` → `/meus-conteudos`.
@@ -292,6 +297,7 @@ As travas automáticas. Ver a seção 9.8.
 ### `src/locale/`: idiomas e textos
 
 - `index.ts`: configura o i18next. Usa o idioma do aparelho (via `expo-localization`) e cai no pt-BR quando o idioma não é suportado.
+- `resources.ts`: junta os arquivos de texto de cada idioma. Idioma novo é registrado aqui.
 - `locales/pt-BR/<namespace>.json`: um arquivo por assunto, com o mesmo nome da feature: `common.json` (palavras e botões gerais), `errors.json` (mensagens de erro) e `diagnostico.json`.
 - `i18next.d.ts`: tipos que fazem o editor completar as chaves e o TypeScript acusar chave inexistente.
 - **Regras:**
@@ -313,7 +319,7 @@ As travas automáticas. Ver a seção 9.8.
 
 ### `src/env/`: ambiente
 
-- Lê `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e valida com zod ao abrir o app. Se faltar uma variável, o erro diz qual é e onde configurar.
+- Lê `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e valida com zod ao abrir o app. Se faltar uma variável, o erro diz qual é e onde configurar. A validação fica em `schema.ts`, em funções puras que os testes conferem, e o `index.ts` só as chama.
 - Expõe também a variante (`development`, `preview` ou `production`), a versão e o build do app, e a plataforma.
 - **Regras:**
   - `process.env` só é lido aqui; o resto do app importa de `@/env`.
@@ -322,7 +328,7 @@ As travas automáticas. Ver a seção 9.8.
 ### `src/storage/`: dados no aparelho
 
 - Armazenamento chave-valor com tipos, em cima do `expo-sqlite/kv-store`.
-- Cada chave é declarada num esquema com o seu tipo; ler ou gravar uma chave não declarada é erro de TypeScript. As chaves têm o prefixo `foca.`.
+- Cada chave é declarada num esquema (`schema.ts`) com o seu tipo; ler ou gravar uma chave não declarada é erro de TypeScript. As chaves têm o prefixo `foca.`.
 - **Regras:** só preferências e marcações locais (ex.: "já viu o onboarding"). Dado que vem do servidor vai para o cache do React Query, e a sessão de login é cuidada pelo próprio cliente do Supabase.
 
 ### `src/types/`: tipos compartilhados
@@ -570,4 +576,8 @@ app ──► screens ──► features ──► components ──► theme ·
   - patches pelo próprio pnpm (`pnpm patch`) e uma regra nova: o patch vem primeiro quando a alternativa seria deixar algo fixo ou específico demais no nosso código;
   - memória em `docs/memoria/`, com a mesma distribuição do foca-app;
   - `AGENTS.md` e `CLAUDE.md` iguais aos do foca-app, com o gatilho da memória (entram na Etapa 5).
-  - **Esclarecimento sobre `src/app/`:** ele não guarda telas nem funcionalidades finais, só junta o que vem das outras pastas, como o `App.tsx`, o `Navigation.tsx` e o `routes.ts` do Bluesky, e pode guardar a splash. O jeito de encaixar isso no Expo Router fica para a Etapa 3: lá, todo arquivo de `src/app/` vira rota.
+  - **Esclarecimento sobre `src/app/`:** ele não guarda telas nem funcionalidades finais, só junta o que vem das outras pastas, como o `App.tsx`, o `Navigation.tsx` e o `routes.ts` do Bluesky, e pode guardar a splash.
+- **11/12/2026 (Miguel, antes da Etapa 2):**
+  - `src/app/` no padrão do Expo Router (opção A): os `_layout.tsx` fazem o papel do `App.tsx` e do `Navigation.tsx`, sem `routes.ts`. A outra opção, mudar a pasta das rotas com a opção `root` do plugin, foi descartada porque o próprio Expo Router recomenda não usá-la (seção 5);
+  - Node 26.14.0 e pnpm 12.28.0 fixados no `eas.json`, num perfil `base` que os outros herdam;
+  - a pasta `docs/` fica fora do Prettier (`.prettierignore`).
