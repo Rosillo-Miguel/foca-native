@@ -1,39 +1,41 @@
 import { Image, type ImageStyle } from 'expo-image';
 import type { StyleProp } from 'react-native';
 
-// A mascote do Foca (a foca de moletom verde). As artes ficam em assets/images/mascote/.
-// - acenando e parada: corpo inteiro, 512x1024 (o dobro de altura);
-// - presente: sentada com o presente, 600x657;
-// - cronometro: com o cronômetro, recortada na horizontal, 1050x440.
-// As poses do novo design que ainda não têm arte (com o diploma, espiando, moletom com o logo)
-// entram aqui quando os arquivos chegarem.
+// A mascote do Foca (a foca de moletom verde com o logo do CESS), nas artes do novo design.
+// Todas ficam em assets/images/mascote/, quadradas (1080x1080, fundo transparente).
+// A pose com o cronômetro (cartão do tempo da semana) ainda não tem arte: entra aqui quando o
+// arquivo chegar.
 const POSES = {
-  acenando: { source: require('@/assets/images/mascote/foca-acenando.png'), ratio: 512 / 1024 },
-  parada: { source: require('@/assets/images/mascote/foca-parada.png'), ratio: 512 / 1024 },
-  presente: { source: require('@/assets/images/mascote/foca-presente.webp'), ratio: 600 / 657 },
-  cronometro: {
-    source: require('@/assets/images/mascote/foca-cronometro.png'),
-    ratio: 1050 / 440,
-  },
+  acenando: require('@/assets/images/mascote/foca-acenando.png'),
+  bravo: require('@/assets/images/mascote/foca-bravo.png'),
+  celular: require('@/assets/images/mascote/foca-celular.png'),
+  certificado: require('@/assets/images/mascote/foca-certificado.png'),
+  controle: require('@/assets/images/mascote/foca-controle.png'),
+  duvida: require('@/assets/images/mascote/foca-duvida.png'),
+  graduacao: require('@/assets/images/mascote/foca-graduacao.png'),
+  lendo: require('@/assets/images/mascote/foca-lendo.png'),
+  lista: require('@/assets/images/mascote/foca-lista.png'),
+  triste: require('@/assets/images/mascote/foca-triste.png'),
 } as const;
 
 export type MascotPose = keyof typeof POSES;
 
+export const MASCOT_POSES = Object.keys(POSES) as MascotPose[];
+
 export type MascotProps = {
   pose: MascotPose;
-  // A largura; a altura sai da proporção da arte.
-  width: number;
+  // Lado do quadrado da arte.
+  size: number;
   style?: StyleProp<ImageStyle>;
   testID?: string;
 };
 
 // A mascote é decoração: o leitor de tela pula a imagem.
-export function Mascot({ pose, width, style, testID }: MascotProps) {
-  const arte = POSES[pose];
+export function Mascot({ pose, size, style, testID }: MascotProps) {
   return (
     <Image
-      source={arte.source}
-      style={[{ width, height: width / arte.ratio }, style]}
+      source={POSES[pose]}
+      style={[{ width: size, height: size }, style]}
       contentFit="contain"
       testID={testID}
       accessible={false}

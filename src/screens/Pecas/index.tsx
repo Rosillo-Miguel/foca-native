@@ -10,7 +10,7 @@ import { Chip } from '@/components/Chip';
 import { Countdown } from '@/components/Countdown';
 import { HorizontalList } from '@/components/HorizontalList';
 import { ListItem } from '@/components/ListItem';
-import { Mascot, type MascotPose } from '@/components/Mascot';
+import { MASCOT_POSES, Mascot } from '@/components/Mascot';
 import { PosterCard } from '@/components/PosterCard';
 import { ProgressBar, SegmentedProgress } from '@/components/ProgressBar';
 import { Screen } from '@/components/Screen';
@@ -21,8 +21,6 @@ import { Dialog } from '@/components/Sheet';
 import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import { spacing } from '@/theme';
-
-const POSES: MascotPose[] = ['acenando', 'parada', 'presente', 'cronometro'];
 
 // Tela só de desenvolvimento (rota /dev/pecas): as peças genéricas com dados de exemplo, para
 // conferir com o design no aparelho. Não usa nenhum dado do servidor.
@@ -279,8 +277,8 @@ export function PecasScreen() {
 
       <Secao titulo={t('dev:pecas.secoes.mascote')}>
         <View style={styles.quebra}>
-          {POSES.map((pose) => (
-            <Mascot key={pose} pose={pose} width={pose === 'cronometro' ? 200 : 90} />
+          {MASCOT_POSES.map((pose) => (
+            <Mascot key={pose} pose={pose} size={96} />
           ))}
         </View>
       </Secao>

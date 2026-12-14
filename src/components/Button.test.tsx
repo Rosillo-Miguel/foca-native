@@ -40,7 +40,7 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Confirmar' })).toBeOnTheScreen();
   });
 
-  it.each(['primary', 'secondary', 'cta', 'contrast', 'soft', 'ghost'] as const)(
+  it.each(['primary', 'secondary', 'cta', 'contrast', 'soft', 'ghost', 'link'] as const)(
     'variante %s: mostra o texto e o ícone e aceita toque',
     async (variant) => {
       const onPress = jest.fn();

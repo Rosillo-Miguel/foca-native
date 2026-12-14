@@ -28,7 +28,9 @@ import { Text } from './Text';
 // contrast: o botão preto da Apple.
 // soft: faixa clara com borda ("Só quero dar uma olhada").
 // ghost: só o texto ("Agora não", "Pular por enquanto").
-export type ButtonVariant = 'primary' | 'secondary' | 'cta' | 'contrast' | 'soft' | 'ghost';
+// link: texto sublinhado na cor dos links ("Esqueci minha senha").
+export type ButtonVariant =
+  'primary' | 'secondary' | 'cta' | 'contrast' | 'soft' | 'ghost' | 'link';
 
 // md: botão cheio das telas; sm: os botões pequenos dos cartões (Ver, Baixar, Emitir).
 export type ButtonSize = 'md' | 'sm';
@@ -53,7 +55,13 @@ export type ButtonProps = {
 
 const VARIANTS: Record<
   ButtonVariant,
-  { background?: ColorName; border?: ColorName; text: ColorName; shadow?: boolean }
+  {
+    background?: ColorName;
+    border?: ColorName;
+    text: ColorName;
+    shadow?: boolean;
+    underline?: boolean;
+  }
 > = {
   primary: { background: 'primaryStrong', border: 'primaryStrong', text: 'onPrimary' },
   secondary: { border: 'primaryStrong', text: 'primaryStrong' },
@@ -61,6 +69,7 @@ const VARIANTS: Record<
   contrast: { background: 'contrast', border: 'contrast', text: 'onContrast' },
   soft: { background: 'surfaceInfo', border: 'borderInfo', text: 'textStrong' },
   ghost: { text: 'textMuted' },
+  link: { text: 'link', underline: true },
 };
 
 export function Button({
@@ -111,7 +120,10 @@ export function Button({
       ) : (
         <View style={styles.conteudo}>
           {icon ? <Icon name={icon} color={cores.text} size={pequeno ? 16 : 20} /> : null}
-          <Text color={cores.text} style={[styles.label, pequeno && styles.labelSm]}>
+          <Text
+            color={cores.text}
+            style={[styles.label, pequeno && styles.labelSm, cores.underline && styles.sublinhado]}
+          >
             {label}
           </Text>
           {trailingIcon ? (
@@ -148,6 +160,9 @@ const styles = StyleSheet.create({
   label: {
     fontSize: fontSize.lg,
     fontWeight: fontWeight.bold,
+  },
+  sublinhado: {
+    textDecorationLine: 'underline',
   },
   labelSm: {
     fontSize: fontSize.md,

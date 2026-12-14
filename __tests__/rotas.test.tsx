@@ -1,9 +1,12 @@
 // Teste de integração: sobe o roteador de verdade, com os arquivos de src/app/ (o layout da raiz,
-// os providers e as rotas), e confere para onde cada endereço leva.
+// os providers, as rotas protegidas e as abas), e confere para onde cada estado da sessão leva.
 // Utilitário: https://docs.expo.dev/router/reference/testing/
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
+import { emitAuthEvent, fakeSession } from '../jest/mocks/supabase';
+import { supabase } from '@/lib/supabase';
 import { queryClient } from '@/lib/queryClient';
+import { storage } from '@/storage';
 
 const fetchMock = jest.mocked(fetch);
 
@@ -24,38 +27,89 @@ afterEach(() => {
   queryClient.clear();
 });
 
+function comSessao() {
+  jest.mocked(supabase.auth.getSession).mockResolvedValue({
+    data: { session: fakeSession() },
+    error: null,
+  });
+}
+
 describe('rotas', () => {
-  it('/ mostra o diagnóstico', async () => {
+  it('sem conta, / leva à entrada', async () => {
     await renderRouter('./src/app', { initialUrl: '/' });
 
+    expect(await screen.findByTestId('entrada')).toBeOnTheScreen();
+    expect(screen).toHavePathname('/entrada');
+  });
+
+  it('entrar com e-mail chama o Supabase e, com a sessão aberta, leva ao Início', async () => {
+    await renderRouter('./src/app', { initialUrl: '/' });
+    await screen.findByTestId('entrada');
+
+    await fireEvent.changeText(screen.getByTestId('entrada-email'), 'sabrina@exemplo.com');
+    await fireEvent.changeText(screen.getByTestId('entrada-senha'), 'segredo');
+    await fireEvent.press(screen.getByTestId('entrada-entrar'));
+
+    expect(supabase.auth.signInWithPassword).toHaveBeenCalledWith({
+      email: 'sabrina@exemplo.com',
+      password: 'segredo',
+    });
+
+    await act(() => emitAuthEvent('SIGNED_IN', fakeSession()));
+    expect(await screen.findByTestId('inicio')).toBeOnTheScreen();
     expect(screen).toHavePathname('/');
-    expect(screen.getByTestId('diagnostico-titulo')).toHaveTextContent('Diagnóstico');
-    expect(await screen.findByText('Ok (Auth v2.170.0)')).toBeOnTheScreen();
+  });
+
+  it('visitante navega pelas abas e, numa área que pede conta, volta para a entrada', async () => {
+    await renderRouter('./src/app', { initialUrl: '/' });
+    await fireEvent.press(await screen.findByTestId('entrada-olhada'));
+
+    expect(await screen.findByTestId('inicio')).toBeOnTheScreen();
+    expect(storage.get('visitante')).toBe(true);
+
+    await fireEvent.press(screen.getByTestId('aba-cursos'));
+    expect(await screen.findByTestId('cursos')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByTestId('aba-perfil'));
+    await fireEvent.press(await screen.findByTestId('conta-necessaria-entrar'));
+
+    expect(await screen.findByTestId('entrada')).toBeOnTheScreen();
+    expect(storage.get('visitante')).toBeUndefined();
+  });
+
+  it('com sessão, abre no Início e "Sair da conta" volta para a entrada', async () => {
+    comSessao();
+    await renderRouter('./src/app', { initialUrl: '/' });
+    expect(await screen.findByTestId('inicio')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByTestId('aba-perfil'));
+    expect(screen.getByRole('tab', { name: 'Perfil' })).toBeSelected();
+    await fireEvent.press(await screen.findByTestId('perfil-sair'));
+    expect(supabase.auth.signOut).toHaveBeenCalled();
+
+    await act(() => emitAuthEvent('SIGNED_OUT', null));
+    expect(await screen.findByTestId('entrada')).toBeOnTheScreen();
   });
 
   it('um endereço que não existe mostra a tela de não encontrado', async () => {
     await renderRouter('./src/app', { initialUrl: '/endereco-que-nao-existe' });
 
-    expect(screen.getByTestId('nao-encontrado')).toBeOnTheScreen();
+    expect(await screen.findByTestId('nao-encontrado')).toBeOnTheScreen();
     expect(screen.getByText('Página não encontrada')).toBeOnTheScreen();
   });
 
-  it('"Voltar para o início" leva da tela de não encontrado para o diagnóstico', async () => {
-    await renderRouter('./src/app', { initialUrl: '/endereco-que-nao-existe' });
+  // Nos testes a variante é development (__mocks__/expo-constants.ts), onde as rotas /dev existem.
+  it('em development, o Perfil leva ao diagnóstico e às peças', async () => {
+    comSessao();
+    await renderRouter('./src/app', { initialUrl: '/perfil' });
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Voltar para o início' }));
-
-    expect(screen).toHavePathname('/');
-    expect(await screen.findByTestId('diagnostico-titulo')).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByTestId('perfil-diagnostico'));
+    expect(screen).toHavePathname('/dev/diagnostico');
+    expect(await screen.findByText('Ok (Auth v2.170.0)')).toBeOnTheScreen();
   });
 
-  // Nos testes a variante é development (__mocks__/expo-constants.ts), onde a rota existe.
-  it('em development, o diagnóstico leva à tela de peças (/dev/pecas)', async () => {
-    await renderRouter('./src/app', { initialUrl: '/' });
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Ver as peças do app' }));
-
-    expect(screen).toHavePathname('/dev/pecas');
+  it('/dev/pecas abre a tela de peças', async () => {
+    await renderRouter('./src/app', { initialUrl: '/dev/pecas' });
     expect(await screen.findByTestId('pecas')).toBeOnTheScreen();
   });
 });

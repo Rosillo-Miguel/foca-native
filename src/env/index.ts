@@ -2,7 +2,7 @@ import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
-import { parsePublicVariables, parseVariant } from './schema';
+import { parsePublicVariables, parseScheme, parseVariant } from './schema';
 
 export { APP_VARIANTS, EnvError, type AppVariant } from './schema';
 
@@ -16,6 +16,9 @@ const publicVariables = parsePublicVariables({
 
 export const SUPABASE_URL = publicVariables.EXPO_PUBLIC_SUPABASE_URL;
 export const SUPABASE_PUBLISHABLE_KEY = publicVariables.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+// O esquema de link desta variante (foca-dev://, foca-preview:// ou foca://).
+export const APP_SCHEME = parseScheme(Constants.expoConfig?.scheme);
 
 // development, preview ou production, vinda do extra do app.config.ts.
 export const APP_VARIANT = parseVariant(Constants.expoConfig?.extra?.variant);

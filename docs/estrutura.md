@@ -157,7 +157,7 @@ O social-app do Bluesky é um app grande em React Native e Expo, de código aber
 
 - **O que é:** testes ponta a ponta com o Maestro. São arquivos `.yaml` que abrem o app de verdade num emulador e tocam na tela como uma pessoa, achando os elementos pelo `testID`.
 - **Quando roda:** na máquina de quem tem emulador ou celular Android. Ainda não roda no GitHub.
-- **Hoje:** `diagnostico.yaml`, que abre o "Foca (Dev)" e confere o diagnóstico. Como instalar o Maestro e rodar: `__e2e__/README.md`.
+- **Hoje:** `diagnostico.yaml`, que abre o "Foca (Dev)", vai ao diagnóstico pelo link `foca-dev://dev/diagnostico` e confere a conexão. Como instalar o Maestro e rodar: `__e2e__/README.md`.
 
 ### `jest/`
 
@@ -236,8 +236,13 @@ As travas automáticas. Ver a seção 9.8.
   export { PerfilScreen as default } from '@/screens/Perfil';
   ```
 
-- **Hoje:** `_layout.tsx` (providers, pilha, ErrorBoundary e splash), `index.tsx` (a tela técnica de diagnóstico) e `+not-found.tsx`. A pilha está sem cabeçalho por enquanto: as duas telas são técnicas e trazem o próprio título. O cabeçalho de cada grupo se decide com as telas de produto.
-- **Quando o login for migrado:** grupos `(auth)` para as telas públicas e `(app)` para a área logada, protegidos com `Stack.Protected`, recurso do Expo Router. Essa proteção é só de navegação; quem protege o dado é o RLS no banco.
+- **Hoje** (Fase 01, Etapa 2):
+  - `_layout.tsx`: providers, `SessionProvider`, splash (espera a sessão guardada), ErrorBoundary e as rotas protegidas;
+  - `(auth)/`: entrada, criar-conta e esqueci-senha;
+  - `(app)/(tabs)/`: as cinco abas (Início, Cursos, Certificados, Notificações e Perfil), com a barra do design feita com as abas personalizáveis do Expo Router (`expo-router/ui`);
+  - `nova-senha.tsx` (link do e-mail), `+native-intent.tsx` (manda os links de login para `/`), `dev/` (diagnóstico e peças, só em development) e `+not-found.tsx`.
+  - As pilhas estão sem cabeçalho: as telas do design trazem o próprio topo.
+- **Rotas protegidas** (`Stack.Protected`, no `_layout.tsx` da raiz): `(auth)` sem conta; `(app)` com conta ou no modo visitante; `nova-senha` só depois do link de nova senha; `dev` fora durante a recuperação. Essa proteção é só de navegação; quem protege o dado é o RLS no banco.
 
 ### `src/screens/`: telas
 
@@ -245,7 +250,7 @@ As travas automáticas. Ver a seção 9.8.
 - **Estrutura:** uma pasta por tela, com `index.tsx` exportando `XxxScreen`. Peças que só aquela tela usa ficam em `screens/Xxx/components/`.
 - **O que não entra:** chamada direta ao Supabase (a tela usa os hooks da feature), regra de negócio e texto solto (a tela usa `t()`).
 - **Nomes:** PascalCase em português: `screens/Perfil/`, `screens/MeusConteudos/`.
-- **Hoje:** `Diagnostico/` (tela técnica provisória) e `NaoEncontrado/`.
+- **Hoje:** `Entrada/` (com `components/Cabecalho.tsx`), `CriarConta/`, `EsqueciSenha/` e `NovaSenha/`; as abas `Inicio/`, `Cursos/`, `Certificados/`, `Notificacoes/` e `Perfil/`, provisórias até as próximas etapas; e as técnicas `Diagnostico/`, `Pecas/` e `NaoEncontrado/`.
 
 ### `src/features/`: assuntos do Foca
 
@@ -271,7 +276,7 @@ As travas automáticas. Ver a seção 9.8.
   - Feature não importa tela nem rota.
   - Só as features importam o cliente do Supabase (`@/lib/supabase`). O lint barra nos outros lugares.
   - Regra de negócio (preço, acesso, janela da turma, quem pode o quê) não mora aqui, e sim no servidor. A feature busca e exibe.
-- **Hoje:** `diagnostico/`, a feature técnica por trás da tela provisória, que confere a conexão com o Supabase. Ela também serve de exemplo vivo da anatomia.
+- **Hoje:** `auth/` (login por e-mail, sessão, modo visitante e links dos e-mails; ver o `README.md` dela) e `diagnostico/`, a feature técnica que confere a conexão com o Supabase.
 
 ### `src/components/`: peças genéricas
 
@@ -567,9 +572,9 @@ app ──► screens ──► features ──► components ──► theme ·
 
 | Assunto | Onde vai morar | Quando |
 |---|---|---|
-| Login, cadastro, sessão e rotas protegidas | `features/auth`, `screens/Login`…, grupos `(auth)` e `(app)` com `Stack.Protected` | Fase de migração |
+| Login com o Google e com a Apple | `features/auth` | Fora por enquanto (decisão do Miguel de 14/12/2026) |
 | Telas da v2 (foca-mobile) | `screens/` e `features/`; tokens conferidos com o `theme/` | Fase de migração |
-| Formulários | react-hook-form + zod, dentro da feature | Com o primeiro formulário |
+| Formulários longos | react-hook-form + zod, dentro da feature. Os do login (até 4 campos) usam estado simples e as funções de validação testadas de `features/auth/utils.ts` | Com o onboarding e os dados da conta (Fase 01, Etapa 3) |
 | Notificações push | `features/notificacoes` + `expo-notifications`; o que for nativo, em `plugins/` ou `modules/` | Fase própria |
 | Compras nas lojas (Google Play e Apple) | `features/compras` | Fase própria |
 | Player das aulas | `features/aulas` | Fase de migração |
@@ -577,7 +582,6 @@ app ──► screens ──► features ──► components ──► theme ·
 | Monitoramento de erros (ex.: Sentry) | `lib/logger.ts`, já preparado | Decisão futura (conta e custo) |
 | Atualização pelo ar (EAS Update) | `app.config.ts` + `eas.json` | Decisão futura |
 | Migrations e funções do banco | `supabase/` | Fase de mudança com o Kadu |
-| Saída do diagnóstico da rota `/` | A primeira tela de produto assume `/`; o diagnóstico pode virar rota só de desenvolvimento | Com a primeira tela de produto |
 
 ## 12. Pendências fora do código
 
@@ -604,3 +608,4 @@ app ──► screens ──► features ──► components ──► theme ·
   - o pnpm não instala as skills para agentes que vêm nos pacotes (a do `expo-sqlite` foi negada em `permissions`, no `pnpm-workspace.yaml`).
 - **14/12/2026 (Miguel, depois da Etapa 3):** modelo do tema escuro em `src/theme/themes.ts`, com os mesmos nomes de uso do claro e as cores vazias para o Miguel escolher. O app continua só claro até as cores serem escolhidas e o modo escuro ser ligado (seção 5).
 - **14/12/2026 (Fase 01, Etapa 1):** tokens e peças do novo design; fontes da marca embutidas; `@expo/vector-icons` para os ícones; rota `/dev/pecas` só em development; modais desenhados por `Sheet`/`Dialog` e apresentados pelo Expo Router, sem lib de bottom sheet.
+- **14/12/2026 (Fase 01, Etapa 2):** login por e-mail com `features/auth`, modo visitante, rotas protegidas `(auth)`/`(app)`/`nova-senha` e abas com `expo-router/ui`; o diagnóstico saiu do `/` para `/dev/diagnostico`. O login com o Google e com a Apple ficou fora por enquanto (Miguel).

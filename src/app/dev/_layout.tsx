@@ -9,6 +9,7 @@ export default function DevLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={APP_VARIANT === 'development'}>
         <Stack.Screen name="pecas" />
+        <Stack.Screen name="diagnostico" />
       </Stack.Protected>
     </Stack>
   );

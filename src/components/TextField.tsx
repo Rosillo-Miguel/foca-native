@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 
 import { fontFamily, fontSize, fontWeight, radius, spacing, touchTarget, useTheme } from '@/theme';
@@ -13,6 +13,8 @@ export type TextFieldProps = Omit<TextInputProps, 'style' | 'placeholderTextColo
   error?: string;
   // Texto de ajuda embaixo do campo, quando não há erro.
   hint?: string;
+  // Peça dentro do campo, à direita (o botão de mostrar a senha).
+  trailing?: ReactNode;
   testID: string;
 };
 
@@ -21,6 +23,7 @@ export function TextField({
   label,
   error,
   hint,
+  trailing,
   testID,
   accessibilityLabel,
   onFocus,
@@ -41,29 +44,30 @@ export function TextField({
       {label ? (
         <Text style={[styles.label, { color: theme.colors.textStrong }]}>{label}</Text>
       ) : null}
-      <TextInput
-        {...rest}
-        testID={testID}
-        accessibilityLabel={accessibilityLabel ?? label ?? rest.placeholder}
-        accessibilityHint={error ?? hint}
-        placeholderTextColor={theme.colors.textMuted}
-        onFocus={(event) => {
-          setFocado(true);
-          onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          setFocado(false);
-          onBlur?.(event);
-        }}
+      <View
         style={[
-          styles.input,
-          {
-            borderColor: corDaBorda,
-            backgroundColor: theme.colors.background,
-            color: theme.colors.textStrong,
-          },
+          styles.caixa,
+          { borderColor: corDaBorda, backgroundColor: theme.colors.background },
         ]}
-      />
+      >
+        <TextInput
+          {...rest}
+          testID={testID}
+          accessibilityLabel={accessibilityLabel ?? label ?? rest.placeholder}
+          accessibilityHint={error ?? hint}
+          placeholderTextColor={theme.colors.textMuted}
+          onFocus={(event) => {
+            setFocado(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocado(false);
+            onBlur?.(event);
+          }}
+          style={[styles.input, { color: theme.colors.textStrong }]}
+        />
+        {trailing}
+      </View>
       {error ? (
         <Text variant="caption" color="danger" testID={`${testID}-error`}>
           {error}
@@ -84,10 +88,17 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     fontWeight: fontWeight.bold,
   },
-  input: {
+  caixa: {
+    flexDirection: 'row',
+    alignItems: 'center',
     minHeight: touchTarget + spacing.sm,
     borderWidth: 1.5,
     borderRadius: radius.lg,
+    paddingRight: spacing.xs,
+  },
+  input: {
+    flex: 1,
+    alignSelf: 'stretch',
     paddingHorizontal: spacing.lg,
     fontFamily: fontFamily.body,
     fontSize: fontSize.lg,

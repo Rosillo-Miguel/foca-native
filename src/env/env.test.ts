@@ -1,6 +1,6 @@
 import { APP_VARIANTS as VARIANTES_DO_APP_CONFIG } from '../../app.config';
-import { APP_VARIANT, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './index';
-import { APP_VARIANTS, EnvError, parsePublicVariables, parseVariant } from './schema';
+import { APP_SCHEME, APP_VARIANT, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './index';
+import { APP_VARIANTS, EnvError, parsePublicVariables, parseScheme, parseVariant } from './schema';
 
 const VALIDAS = {
   EXPO_PUBLIC_SUPABASE_URL: 'https://exemplo.supabase.co',
@@ -65,5 +65,17 @@ describe('@/env', () => {
     expect(SUPABASE_URL).toBe('https://teste.supabase.co');
     expect(SUPABASE_PUBLISHABLE_KEY).toBe('sb_publishable_teste');
     expect(APP_VARIANT).toBe('development');
+    expect(APP_SCHEME).toBe('foca-dev');
+  });
+});
+
+describe('parseScheme', () => {
+  it('aceita o esquema em texto ou o primeiro da lista', () => {
+    expect(parseScheme('foca-dev')).toBe('foca-dev');
+    expect(parseScheme(['foca', 'outro'])).toBe('foca');
+  });
+
+  it.each([undefined, '', []])('recusa %p, apontando o app.config.ts', (valor) => {
+    expect(() => parseScheme(valor)).toThrow(EnvError);
   });
 });

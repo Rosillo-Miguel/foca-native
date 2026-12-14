@@ -7,7 +7,7 @@
 - A Fase 00 (`docs/memoria/2026-12-10-fase-00-esqueleto.md`) deixou o esqueleto pronto na `main`: Expo SDK 58, pnpm, Supabase, React Query, i18n, tema com tokens, travas no commit e na CI. A única tela é a técnica de diagnóstico.
 - **Objetivo desta fase:** as telas principais do novo design do Foca, com dados reais do foca-dev onde o servidor já tem a porta (tabela, view, RPC ou Edge Function).
 - **O design:** o PDF "Foca — Telas principais" (19 telas de celular). As imagens **não entram no repositório** (resposta do Miguel na Etapa 0): a conferência é feita contra o PDF que o Miguel tem. As telas:
-  1. **Login** ("Você chegou!"): Apple, Google, e-mail + senha, Entrar, Criar conta, Esqueci minha senha, "Só quero dar uma olhada" e Política de privacidade.
+  1. **Login** ("Você chegou!"): Apple e Google (fora por enquanto, ver as decisões), e-mail + senha, Entrar, Criar conta, Esqueci minha senha, "Só quero dar uma olhada" e Política de privacidade.
   2. **Onboarding em 3 passos**, com "Pular por enquanto": (1) estudante ou profissional; (2) áreas de interesse em chips, em que a primeira escolhida vira a "Principal"; (3) nome completo e WhatsApp.
   3. **Início:** logo e avatar, busca, cartão do tempo da semana (ou do FocaFlix), Gratuitos desta semana, Estreiam na próxima semana, Minhas compras, Apostilas, Documentos, Catálogo FocaFlix, Novidades, Top 10, Sugestões pra você e "Tem muito mais esperando".
   4. **Catálogo FocaFlix:** grade com chips de área e faixas de venda.
@@ -31,13 +31,14 @@
 2. **Pagamentos: só a interface.** Os botões de assinar e comprar abrem os modais, mas não compram. A compra fica para a fase própria (`features/compras`).
 3. **Visitante** ("Só quero dar uma olhada"): navega pelo Início, Cursos e Catálogo. Ao tentar agir (assistir, certificado, perfil, notificações), vai para o login.
 4. **Onboarding:** aparece uma vez, depois de criar a conta ou no primeiro login. "Pular por enquanto" adia (`adiar_onboarding`), e quem decide se ele aparece é o servidor (`onboarding_deve_mostrar`).
-5. **Modais desta fase:** o paywall FocaFlix, o sheet do congresso e do curso sem turma, o "Mandou bem!" e o "Certificado confirmado". **Ficam fora:** o order bump e o "Hoje é o último dia".
+5. **Login com o Google e com a Apple: fora por enquanto** (Miguel, 14/12, durante a Etapa 2). A entrada fica só com e-mail e senha, e os botões não aparecem.
+6. **Modais desta fase:** o paywall FocaFlix, o sheet do congresso e do curso sem turma, o "Mandou bem!" e o "Certificado confirmado". **Ficam fora:** o order bump e o "Hoje é o último dia".
 
 ### O que o servidor já tem, por tela
 
 | Tela | Portas (as mesmas que o foca-mobile usa) |
 |---|---|
-| Login | `signInWithIdToken` (Google e Apple), e-mail/senha, `resetPasswordForEmail`, `reparar_perfil_proprio` |
+| Login | e-mail/senha (`signInWithIdToken` do Google e da Apple fica para depois), `resetPasswordForEmail`, `reparar_perfil_proprio` |
 | Onboarding | `categorias`, `completar_perfil`, `adiar_onboarding`, `registrar_onboarding_visto` |
 | Início, Cursos e Catálogo | `view_catalogo_aluno` (`secao` no_ar/em_breve/catalogo, `eh_estreia`, `dias_para_estreia`, `fim_aulas_em`, `da_area_do_aluno`, `tipo` curso/congresso…), `top_conteudos_assistidos`, `meus_conteudos_aba`, `apostilas_do_aluno`, `documentos_do_aluno`, `vitrines`/`vitrine_conteudos`, `usuario_areas`, `popup_focaflix`/`oferta_focaflix`, `planos_seteplay` |
 | Curso/aula | `conteudos`, `rpc_acesso_conteudo`, `rpc_aulas_liberadas`, `rpc_materiais_liberados`, `progresso` (upsert) |
@@ -148,7 +149,7 @@ A memória da rodada (`docs/memoria/2026-12-14-fase-01-telas.md`) é atualizada 
 ## Etapa 2: login e navegação
 
 1. **`features/auth`:**
-   - `api.ts`: e-mail/senha, criar conta (nome e telefone nos metadados, como no foca-mobile), esqueci a senha, nova senha, Google (`signInWithIdToken`; com nonce no iOS), Apple (com nonce), sair e `reparar_perfil_proprio`;
+   - `api.ts`: e-mail/senha, criar conta (nome e telefone nos metadados, como no foca-mobile), esqueci a senha, nova senha e sair. Google e Apple ficam fora por enquanto; o `reparar_perfil_proprio` vai para a Etapa 3, junto com o perfil;
    - `SessionProvider` + `useSession()`, que ouve o `onAuthStateChange`;
    - modo visitante numa chave do `src/storage` (`foca.visitante`).
 2. **Rotas:** grupos `(auth)` (entrada, criar-conta, esqueci-senha) e `(app)` com `Stack.Protected`, mais `nova-senha` pelo link `foca-dev://nova-senha`.
@@ -161,7 +162,7 @@ A memória da rodada (`docs/memoria/2026-12-14-fase-01-telas.md`) é atualizada 
    - erros que nunca revelam se o e-mail existe.
 5. **Abas** com telas provisórias ("em construção"), que as próximas etapas substituem.
 6. **Testes:** `api.test.ts` com o Supabase imitado (`jest/mocks/supabase.ts`); as telas de entrada; e o roteador (sem sessão vai para a entrada, visitante vai para as abas, com sessão vai para as abas).
-7. **No aparelho:** entrar com e-mail, com Google e como visitante, e sair.
+7. **No aparelho:** entrar com e-mail e como visitante, e sair.
 
 ⏸️ **PARADA 2.**
 
@@ -250,7 +251,7 @@ A memória da rodada (`docs/memoria/2026-12-14-fase-01-telas.md`) é atualizada 
 ## Critérios de pronto
 
 - [ ] As telas do design abrem no Android (build de desenvolvimento), com dados do foca-dev e conferidas contra as imagens.
-- [ ] Login com e-mail e Google, modo visitante, onboarding e sair funcionando.
+- [ ] Login com e-mail, modo visitante, onboarding e sair funcionando.
 - [ ] Nenhuma decisão de negócio no app; o que faltou no servidor está em `docs/pendencias-servidor.md`.
 - [ ] Nenhum `select('*')`, Base64, texto solto ou cor solta.
 - [ ] `pnpm check`, `pnpm format:check` e `pnpm dlx expo-doctor` verdes.
