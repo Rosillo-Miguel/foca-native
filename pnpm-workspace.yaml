@@ -21,3 +21,11 @@ overrides:
   # react-native 0.88 pede a 0.88.2. Fixar mantém tudo na versão do React Native do SDK 58.
   # Revisar a cada atualização do SDK.
   '@react-native/metro-config': '0.88.2'
+
+# O que cada pacote pode fazer além de ser instalado. O pnpm 12 pergunta antes de instalar as
+# skills (guias para agentes de IA) que um pacote traz.
+permissions:
+  # Negado pelo Miguel em 11/12/2026: o guia viria do pacote e mudaria sozinho a cada
+  # atualização. A configuração de agentes do projeto é a mesma do foca-app.
+  expo-sqlite:
+    skills: false

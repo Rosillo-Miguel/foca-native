@@ -2,15 +2,16 @@
 // usa os nomes de uso do tema (themes.ts) pelo useTheme(). Espaçamento, raio, fonte e sombra
 // podem ser usados direto daqui.
 
-// Paleta oficial do CESS. As cores são as mesmas do foca-app (_referencia/cores.css), onde têm
-// outros nomes: gelo, amarelo, magenta, vermelho, verde-mar e marinho.
+// Paleta oficial do CESS, com os mesmos nomes e a mesma ordem do foca-app
+// (_referencia/cores.css): os 7 tons da marca.
 export const palette = {
-  turquesaClaro: '#edfffc',
-  laranjaPastel: '#fac66d',
+  gelo: '#edfffc',
+  marinho: '#2f346a',
+  amarelo: '#fac66d',
+  verdeMar: '#25798f',
   magenta: '#b13e6f',
-  carmim: '#b12c47',
-  azure: '#25798f',
-  azul: '#2f346a',
+  vermelho: '#b12c47',
+  laranja: '#ec8e5d',
   white: '#ffffff',
   // Os cinzas também vêm do foca-app: gray300 é a borda dos campos (--borda-input), gray500 o
   // texto apagado (--neutral-500) e gray800 o texto corrido (--text-body).
@@ -64,7 +65,7 @@ export const fontWeight = {
 } as const;
 
 // Sombras no formato boxShadow do React Native (nova arquitetura), iguais no Android e no iOS.
-// Os valores são duas sombras do foca-app (src/index.css), em tons do azul da marca.
+// Os valores são duas sombras do foca-app (src/index.css), em tons do marinho da marca.
 export const shadow = {
   sm: '0 1px 3px rgba(27, 31, 68, 0.06)',
   md: '0 4px 14px rgba(47, 52, 106, 0.12)',
