@@ -283,12 +283,20 @@ As travas automáticas. Ver a seção 9.8.
   - Todo elemento tocável tem `accessibilityLabel` e `testID`.
   - Um arquivo quando cabe num arquivo (`Button.tsx` + `Button.test.tsx`). Vira pasta (`Button/index.tsx`, `Button/index.ios.tsx`) só quando crescer ou tiver versão por plataforma.
   - Antes de criar uma peça, procure se já existe.
-- **Hoje:** `Text`, `Button`, `Screen`, `Loading` e `ErrorView`, só as que a tela técnica e o ErrorBoundary usam. As outras (campo de texto, cartão, modal) entram com a primeira tela que precisar delas.
+- **Hoje** (Fase 01, Etapa 1): as peças do novo design.
+  - Base: `Text` (display, title, heading, subtitle, body, label e caption), `Button` (primary, secondary, cta, contrast, soft e ghost; tamanhos md e sm; ícones), `Icon` (Ionicons, do `@expo/vector-icons`), `Screen`, `Loading` e `ErrorView`.
+  - Campos e escolhas: `TextField`, `SearchField`, `Chip`, `Badge` e `SegmentedTabs`.
+  - Conteúdo: `Card`, `PosterCard`, `HorizontalList`, `SectionHeader`, `ListItem`, `Avatar`, `ProgressBar`/`SegmentedProgress`, `Countdown` e `Mascot`.
+  - Modais: `Sheet` e `Dialog` desenham só a moldura; quem apresenta é a rota (`presentation: 'formSheet'` ou `'transparentModal'` do Expo Router), sem lib de bottom sheet.
+  - Para conferir no aparelho: a rota `/dev/pecas`, que só existe na variante `development` (`Stack.Protected` em `src/app/dev/_layout.tsx`).
 
 ### `src/theme/`: visual
 
-- `tokens.ts`: os valores brutos. Paleta oficial do CESS, com os mesmos nomes do foca-app (`_referencia/cores.css`, decisão do Miguel de 11/12/2026): Gelo `#edfffc`, Marinho `#2f346a`, Amarelo `#fac66d`, Verde-mar `#25798f`, Magenta `#b13e6f`, Vermelho `#b12c47` e Laranja `#ec8e5d`. Também branco e cinzas, espaçamentos (`xs` a `2xl`), raios, tamanhos de fonte e sombras.
-- `themes.ts`: o tema claro, que dá nome de uso aos valores: `background` (branco), `text`, `primary` (Marinho), `cta` (Amarelo, dos botões de compra), `danger` (Vermelho), `warning` (Laranja), `success` (Verde-mar) etc. Também o modelo do tema escuro (ver as regras abaixo).
+- `tokens.ts`: os valores brutos.
+  - Paleta oficial do CESS, com os mesmos nomes do foca-app (`_referencia/cores.css`, decisão do Miguel de 11/12/2026): Gelo `#edfffc`, Marinho `#2f346a`, Amarelo `#fac66d`, Verde-mar `#25798f`, Magenta `#b13e6f`, Vermelho `#b12c47` e Laranja `#ec8e5d`.
+  - Os tons do novo design (Fase 01), tirados das telas: o marinho escuro dos títulos e botões, a lavanda e a névoa dos cartões e chips, a menta e os verdes dos selos, o creme, o rosa e o vinho dos destaques, o lilás dos documentos e o véu dos modais.
+  - Também branco, preto e cinzas, espaçamentos (`xs` a `3xl`), raios (até `2xl` e `full`), fontes, tamanhos de fonte e sombras.
+- `themes.ts`: o tema claro, que dá nome de uso aos valores: `background` (branco), `text`, `textStrong` (marinho escuro), `primary` (Marinho), `primaryStrong` (os botões escuros), `cta` (Amarelo, dos botões de compra), `surface*` (os fundos dos cartões e faixas), `danger` (Vermelho), `warning` (Laranja), `success` (Verde-mar) etc. Também o modelo do tema escuro (ver as regras abaixo).
 - `index.ts`: `useTheme()` e o tema de navegação que o Expo Router usa nas barras.
 - **Regras:**
   - Nenhuma cor, espaçamento ou tamanho de fonte solto em componente: sempre token.
@@ -300,8 +308,8 @@ As travas automáticas. Ver a seção 9.8.
     2. o `useTheme()` escolhe o tema pelo `useColorScheme()` do React Native;
     3. o tema de navegação ganha a versão escura, a partir do `DarkTheme` do Expo Router, e a `StatusBar` acompanha o tema;
     4. o `userInterfaceStyle` do `app.config.ts` passa de `light` para `automatic`. No Android, isso depende do `expo-system-ui`, que já está instalado. É configuração nativa: pede build novo.
-  - As fontes da marca (Uncage nos títulos e Mozilla Text no texto) entram quando os arquivos estiverem em `assets/fonts/`. Até lá, fonte do sistema.
-  - Os valores iniciais saem da paleta do CESS. Quando as telas da v2 (foca-mobile) forem portadas, os tokens são conferidos com elas.
+  - **Fontes da marca** (Fase 01): Uncage (família `UNCAGE`) só nas chamadas em caixa alta (variante `display`) e Mozilla Text no resto, embutidas pelo plugin `expo-font` com o mesmo nome no Android e no iOS. Ver `assets/fonts/README.md`.
+  - Os tokens foram conferidos com as telas do novo design (PDF "Foca — Telas principais") na Fase 01.
 
 ### `src/locale/`: idiomas e textos
 
@@ -595,3 +603,4 @@ app ──► screens ──► features ──► components ──► theme ·
   - paleta com os nomes do foca-app (gelo, marinho, amarelo, verde-mar, magenta, vermelho e laranja), no lugar dos nomes da v1 (turquesa claro, laranja pastel, carmim, azure e azul). O laranja `#ec8e5d`, que faltava, entrou como `warning`;
   - o pnpm não instala as skills para agentes que vêm nos pacotes (a do `expo-sqlite` foi negada em `permissions`, no `pnpm-workspace.yaml`).
 - **14/12/2026 (Miguel, depois da Etapa 3):** modelo do tema escuro em `src/theme/themes.ts`, com os mesmos nomes de uso do claro e as cores vazias para o Miguel escolher. O app continua só claro até as cores serem escolhidas e o modo escuro ser ligado (seção 5).
+- **14/12/2026 (Fase 01, Etapa 1):** tokens e peças do novo design; fontes da marca embutidas; `@expo/vector-icons` para os ícones; rota `/dev/pecas` só em development; modais desenhados por `Sheet`/`Dialog` e apresentados pelo Expo Router, sem lib de bottom sheet.

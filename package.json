@@ -29,6 +29,7 @@
     "gen:types": "node --env-file-if-exists=.env.local scripts/gen-types.mjs"
   },
   "dependencies": {
+    "@expo/vector-icons": "^15.1.1",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.7",
     "expo": "~58.1.3",

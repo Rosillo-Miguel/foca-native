@@ -30,8 +30,8 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 }
 
 export default function RootLayout() {
-  // Pronto: os textos já estão carregados (o i18n inicia sem esperar) e não há fonte para baixar.
-  // Quando as fontes da marca entrarem, a splash passa a esperar por elas aqui.
+  // Pronto: os textos já estão carregados (o i18n inicia sem esperar) e as fontes da marca vêm
+  // embutidas no build (plugin expo-font no app.config.ts), sem nada para carregar ao abrir.
   useEffect(() => {
     SplashScreen.hide();
   }, []);
