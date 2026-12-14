@@ -6,7 +6,7 @@
 
 - A Fase 00 (`docs/memoria/2026-12-10-fase-00-esqueleto.md`) deixou o esqueleto pronto na `main`: Expo SDK 58, pnpm, Supabase, React Query, i18n, tema com tokens, travas no commit e na CI. A única tela é a técnica de diagnóstico.
 - **Objetivo desta fase:** as telas principais do novo design do Foca, com dados reais do foca-dev onde o servidor já tem a porta (tabela, view, RPC ou Edge Function).
-- **O design:** o PDF "Foca — Telas principais" (19 telas de celular). As imagens ficam em `docs/design/fase-01/` (a confirmar na Etapa 0). As telas:
+- **O design:** o PDF "Foca — Telas principais" (19 telas de celular). As imagens **não entram no repositório** (resposta do Miguel na Etapa 0): a conferência é feita contra o PDF que o Miguel tem. As telas:
   1. **Login** ("Você chegou!"): Apple, Google, e-mail + senha, Entrar, Criar conta, Esqueci minha senha, "Só quero dar uma olhada" e Política de privacidade.
   2. **Onboarding em 3 passos**, com "Pular por enquanto": (1) estudante ou profissional; (2) áreas de interesse em chips, em que a primeira escolhida vira a "Principal"; (3) nome completo e WhatsApp.
   3. **Início:** logo e avatar, busca, cartão do tempo da semana (ou do FocaFlix), Gratuitos desta semana, Estreiam na próxima semana, Minhas compras, Apostilas, Documentos, Catálogo FocaFlix, Novidades, Top 10, Sugestões pra você e "Tem muito mais esperando".
@@ -202,7 +202,7 @@ A memória da rodada (`docs/memoria/2026-12-14-fase-01-telas.md`) é atualizada 
    - paywall FocaFlix (design 13), com o preço do servidor;
    - sheet do congresso (design 9) e do curso sem turma (design 19).
 
-   Os botões não compram: registram `registrar_intencao_compra` se o Miguel aprovar, ou só fecham, com a nota de pendência.
+   Os botões não compram e só fecham o modal. O `registrar_intencao_compra` fica só no PWA (foca-app): foi criado para um cenário de lá e não se aplica ao app nativo (resposta do Miguel na Etapa 0).
 6. **Testes** de api e utils, das telas nos 4 estados e do visitante.
 
 ⏸️ **PARADA 4.**

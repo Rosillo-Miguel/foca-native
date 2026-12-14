@@ -5,5 +5,12 @@
     "title": "Página não encontrada",
     "message": "Este endereço não existe no app.",
     "goHome": "Voltar para o início"
+  },
+  "close": "Fechar",
+  "countdown": {
+    "days": "dias",
+    "hours": "horas",
+    "minutes": "min",
+    "accessibility": "Faltam {{days}} dias, {{hours}} horas e {{minutes}} minutos"
   }
 }
