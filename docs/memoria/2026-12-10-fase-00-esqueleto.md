@@ -1,4 +1,4 @@
-## FASE 00: ESQUELETO DO FOCA-NATIVE (10/12/2026; conduzida pelo Miguel; branch `feat/esqueleto`; sem banco; Etapa 1 commitada em 11/12; Etapa 2 commitada em 11/12; Etapa 3 feita em 11/12, aguardando commit; Etapas 4 e 5 PENDENTES)
+## FASE 00: ESQUELETO DO FOCA-NATIVE (10/12/2026; conduzida pelo Miguel; branch `feat/esqueleto`; sem banco; Etapa 1 commitada em 11/12; Etapa 2 commitada em 11/12; Etapa 3 commitada e PR #1 na `main` em 14/12; Etapa 4 feita em 14/12, aguardando commit; Etapa 5 PENDENTE)
 
 ### Contexto
 
@@ -175,7 +175,7 @@
 3. Os ajustes depois da Etapa 2 (paleta e skill) ainda não estavam commitados quando a Etapa 3
    começou: vão junto com ela, ou num commit à parte.
 
-### Etapa 3: o app abrindo (11/12)
+### Etapa 3: o app abrindo (11/12; commits `54d7238`, ajustes da Etapa 2, e `8a4efc7`, a etapa)
 
 - **Feito:**
   - `src/app/_layout.tsx` com `GestureHandlerRootView`, React Query, i18n, `ThemeProvider` com o
@@ -225,6 +225,90 @@
 - **Prova:** `pnpm check` verde (lint, tipos e 112 testes em 13 arquivos); `pnpm format:check` verde;
   `pnpm dlx expo-doctor` 20/20.
 
+### Respostas do Miguel depois da Etapa 3 (14/12)
+
+1. **Commits e repositório:** o Miguel commitou a Etapa 3 e fez o merge do PR #1 (`feat/esqueleto` →
+   `main`, merge `47dc5b3`) no repositório dele no GitHub (`origin`). A `feat/esqueleto` foi apagada no
+   GitHub depois do merge; ao retomar, `git pull origin main` (já em dia) e a `feat/esqueleto` foi
+   criada de novo, localmente, a partir da `main`.
+2. **Modo escuro:** pediu um modelo do tema escuro, montado do mesmo jeito que o claro, com as cores
+   vazias para ele escolher. Feito antes da Etapa 4 (abaixo).
+3. **Metro:** o `expo start --localhost` que ele abriu às 09:21 segurava pastas do `node_modules` e o
+   pnpm não conseguia instalar ("Acesso negado"). Ele autorizou parar esse processo.
+4. **`SUPABASE_PROJECT_REF`:** acrescentado por ele ao `.env.local`, para o `gen:types` rodar.
+
+### Modelo do modo escuro (14/12)
+
+- `src/theme/themes.ts`: os dois temas saem de `createTheme(colors)`, com as mesmas variantes de texto.
+  O `darkTheme` tem os mesmos nomes de uso do claro, com as cores vazias (`''`) e, ao lado, o valor do
+  tema claro como referência. O Miguel encurtou o comentário do modelo.
+- O `useTheme()` continua devolvendo o claro, e o `app.config.ts` continua com `userInterfaceStyle:
+  'light'`.
+- Teste: o escuro tem os mesmos nomes de uso, cada cor é vazia ou da paleta, e o texto é montado como o
+  do claro, trocando só as cores.
+- Os passos para ligar o modo escuro estão na seção 5 do `docs/estrutura.md`: decidir quando ele vale
+  (sistema ou escolha no app), `useColorScheme()` no `useTheme()`, tema de navegação escuro (o
+  `DarkTheme` do Expo Router), `StatusBar` e `userInterfaceStyle: 'automatic'` (pede build novo).
+
+### Etapa 4: pastas de apoio e travas (14/12)
+
+- **Feito:**
+  - Supabase CLI 3.6.0, Husky 9.1.7 e lint-staged 17.7.0 como devDependencies;
+  - `supabase/` inativa: `supabase init` (sem `-i`, então sem as configurações de editor para o Deno),
+    `migrations/`, `functions/` e `tests/` com `.gitkeep`, `seed.sql` vazio com comentário e
+    `README.md` com o aviso e a lista da seção 6 do `docs/estrutura.md`;
+  - `scripts/gen-types.mjs` e o comando `gen:types`;
+  - `SUPABASE_PROJECT_REF` no `.env.example`;
+  - `patches/README.md`;
+  - `__e2e__/diagnostico.yaml` e `__e2e__/README.md`;
+  - `.husky/pre-commit` (`pnpm exec lint-staged`) e o `lint-staged` no `package.json`;
+  - `.github/workflows/ci.yml`;
+  - **`pnpm gen:types` rodado** contra o foca-dev (só leitura, autorizado): `src/types/database.ts` com
+    7365 linhas, schemas `public` e `graphql_public`, UTF-8 sem BOM e LF.
+- **Decisões técnicas:**
+  - **Supabase CLI 3:** o `supabase init` gera `config.jsonc` (não mais `config.toml`; seção 6 do
+    `docs/estrutura.md` corrigida) e um `.gitignore` com o `.temp/`. O projeto remoto vai em
+    `gen types typescript --remote=<ref>`: o `--project-id` era do CLI 2. O CLI vem como pacote pronto
+    de cada sistema (`@supabase/cli-windows-x64`), sem script de instalação, então o `allowBuilds` não
+    mudou.
+  - **O nome é `SUPABASE_PROJECT_REF`, e não `SUPABASE_PROJECT_ID`:** pelo código do CLI 3, o projeto
+    "ligado" vem do `SUPABASE_PROJECT_ID` ou do `supabase/.temp/project-ref`. Com o outro nome, a pasta
+    ficaria ligada ao foca-dev como depois de um `supabase link`. O `supabase/.temp/linked-project.json`
+    que o `gen types` grava é só um cache dos dados do projeto (ref, nome e organização), fora do git.
+    Aviso no `.env.example`.
+  - **`gen-types.mjs`:** carrega o `.env.local` com `node --env-file-if-exists` (o `--env-file` do
+    prompt faria o Node falhar antes do script, sem a mensagem clara quando falta o arquivo); chama o
+    CLI pelo próprio Node, sem shell; aceita o ref ou o endereço inteiro (`https://<ref>.supabase.co`,
+    o engano que aconteceu na primeira rodada); só grava se a saída tiver `export type Database`;
+    grava em UTF-8 com LF e o cabeçalho "GERADO".
+  - **Patches pelo pnpm, sem `patch-package` e sem `postinstall`:** o pnpm aplica os patches na
+    instalação. Formato conferido no Bluesky: `patches/<pacote>@<versão>.patch`, com `__` no lugar da
+    `/`, registrado em `patchedDependencies` no `pnpm-workspace.yaml`, e um `.patch.md` ao lado.
+  - **Maestro:** o fluxo usa `launchApp`, porque o build de desenvolvimento reabre o último projeto
+    (`launchMode` padrão `most-recent`). Abrir pelo link do dev client com o app fechado não é aceito
+    ("Cold-launching a development build with an app-specific deep link is not currently supported").
+    Título e conexão pelo `testID`; a conexão com o texto `Ok \(Auth .+\)` (o texto do Maestro é
+    expressão regular). O Maestro não foi instalado, como o prompt pede: o fluxo ainda não rodou.
+  - **lint-staged:** ESLint com `--no-warn-ignored` (sem aviso para arquivo ignorado, como o
+    `database.ts`) e `.yaml` junto com `.yml` (o fluxo do Maestro e o `pnpm-workspace.yaml`).
+  - **`prepare: husky`:** sem `.git` (build do EAS), o Husky 9 só escreve ".git can't be found" e sai
+    sem erro (conferido no código dele). O pnpm 12 roda o `prepare` na primeira instalação (testado
+    com `pnpm install --force`), mas pula quando o `node_modules` já está em dia: aí, `pnpm exec husky`.
+  - **CI:** ações fixadas pelo SHA, nas versões do Bluesky (`checkout` v7.0.1, `pnpm/action-setup`
+    v6.1.1, que lê o pnpm do `devEngines`, e `setup-node` v7.1.0, com o `.nvmrc` e o cache do pnpm);
+    `persist-credentials: false`; `pnpm install --frozen-lockfile`, lint, tipos e `pnpm test --ci`.
+    O typecheck passa sem os arquivos que o Expo gera (`expo-env.d.ts` e `.expo/types`), que não vão
+    para o git: testado com uma configuração temporária sem eles.
+  - **Prettier:** `supabase/config.jsonc` (modelo do CLI) e `supabase/.temp/` (o Prettier não lê o
+    `supabase/.gitignore`) no `.prettierignore`.
+- **Problema no Windows:** com o Metro rodando, o `pnpm add` falhou com "concurrent package import did
+  not settle" e "Acesso negado (os error 5)": o Metro vigia as pastas do `node_modules`, e o Windows
+  não deixa o pnpm movê-las. Com o Metro parado, instalou em 5 s. Vai para o `docs/como-rodar.md`.
+- **Prova:** `pnpm check` verde (lint, tipos e 115 testes em 13 arquivos), com os tipos reais do
+  foca-dev; `pnpm format:check` verde; `pnpm install --frozen-lockfile` sem mudança; o hook rodou pelo
+  git sem nada no stage, e o lint-staged rodou as tarefas nos arquivos alterados (`--diff=HEAD`).
+  `pnpm dlx expo-doctor` 19/20: ver as pendências.
+
 ### Pendências
 
 - Os textos de `errors.json`, que são provisórios.
@@ -237,3 +321,12 @@
   algum build quebrar por causa do Java, o primeiro passo é testar com o 17.
 - **`appVersionSource` no `eas.json`:** fica para a fase de publicação. Ao atualizar o Node ou o pnpm da
   máquina, atualizar também o perfil `base` do `eas.json` e o `devEngines`.
+- **expo-doctor 19/20 (14/12):** a Expo publicou versões novas depois da Etapa 3: `expo` 58.1.3,
+  `expo-router` 58.1.0, `expo-dev-client` 58.0.23 e `expo-sqlite` 58.0.19. Atualizar com
+  `pnpm expo install --fix` no começo da Etapa 5, com `pnpm check` e build de desenvolvimento novo no
+  celular (dois desses pacotes têm código nativo).
+- **Maestro:** o `__e2e__/diagnostico.yaml` ainda não rodou (o Maestro não foi instalado). Na primeira
+  vez, conferir se o `id` acha o `testID` da linha da conexão no Android.
+- **CI:** a primeira rodada no GitHub acontece no próximo PR; conferir se fica verde.
+- **`docs/como-rodar.md` (Etapa 5):** parar o Metro antes de instalar pacote (o erro do Windows acima) e
+  ligar o hook com `pnpm exec husky` se ele não rodar.

@@ -156,7 +156,8 @@ O social-app do Bluesky é um app grande em React Native e Expo, de código aber
 ### `__e2e__/`
 
 - **O que é:** testes ponta a ponta com o Maestro. São arquivos `.yaml` que abrem o app de verdade num emulador e tocam na tela como uma pessoa, achando os elementos pelo `testID`.
-- **Quando roda:** na máquina de quem tem emulador. Ainda não roda no GitHub.
+- **Quando roda:** na máquina de quem tem emulador ou celular Android. Ainda não roda no GitHub.
+- **Hoje:** `diagnostico.yaml`, que abre o "Foca (Dev)" e confere o diagnóstico. Como instalar o Maestro e rodar: `__e2e__/README.md`.
 
 ### `jest/`
 
@@ -178,12 +179,13 @@ O social-app do Bluesky é um app grande em React Native e Expo, de código aber
 - **Quando o patch é a primeira escolha** (decisão do Miguel de 11/12/2026): quando o erro está na lib e corrigi-lo no nosso código exigiria deixar algo fixo no código ou uma mudança específica demais, que piora o código. Exemplos: uma sequência de `if/else`, uma interface ou uma classe que só existiriam para contornar a lib, ou qualquer desvio que quebre o caminho dos dados já estabelecido. Se um patch resolve, o patch vem primeiro.
 - **Nos outros casos, patch é o último recurso:** antes, tente atualizar a lib ou resolver no nosso código.
 - **Regras:** cada `.patch` tem um `.patch.md` do lado dizendo o que corrige, por que o patch foi escolhido, o link da issue ou do PR oficial e quando pode ser removido.
+- **Passo a passo** (gerar, documentar e remover): `patches/README.md`.
 
 ### `scripts/`
 
 - **O que é:** scripts de manutenção, rodados com `pnpm <comando>`. Hoje:
   - `so-pnpm.mjs`: roda antes de cada instalação (`preinstall`) e faz falhar, com uma mensagem clara, a instalação feita pelo npm, yarn ou bun;
-  - `gen-types.mjs`: gera `src/types/database.ts` a partir do banco.
+  - `gen-types.mjs` (`pnpm gen:types`): gera `src/types/database.ts` a partir do foca-dev, só lendo o banco. Precisa do `SUPABASE_PROJECT_REF` no `.env.local` e do login do Supabase CLI, feito uma vez na máquina (`pnpm exec supabase login`).
 - **Regra:** script em Node (`.mjs`), nunca em bash ou PowerShell, para rodar igual no Windows e no Mac.
 
 ### `supabase/`
@@ -285,12 +287,18 @@ As travas automáticas. Ver a seção 9.8.
 ### `src/theme/`: visual
 
 - `tokens.ts`: os valores brutos. Paleta oficial do CESS, com os mesmos nomes do foca-app (`_referencia/cores.css`, decisão do Miguel de 11/12/2026): Gelo `#edfffc`, Marinho `#2f346a`, Amarelo `#fac66d`, Verde-mar `#25798f`, Magenta `#b13e6f`, Vermelho `#b12c47` e Laranja `#ec8e5d`. Também branco e cinzas, espaçamentos (`xs` a `2xl`), raios, tamanhos de fonte e sombras.
-- `themes.ts`: o tema claro, que dá nome de uso aos valores: `background` (branco), `text`, `primary` (Marinho), `cta` (Amarelo, dos botões de compra), `danger` (Vermelho), `warning` (Laranja), `success` (Verde-mar) etc.
+- `themes.ts`: o tema claro, que dá nome de uso aos valores: `background` (branco), `text`, `primary` (Marinho), `cta` (Amarelo, dos botões de compra), `danger` (Vermelho), `warning` (Laranja), `success` (Verde-mar) etc. Também o modelo do tema escuro (ver as regras abaixo).
 - `index.ts`: `useTheme()` e o tema de navegação que o Expo Router usa nas barras.
 - **Regras:**
   - Nenhuma cor, espaçamento ou tamanho de fonte solto em componente: sempre token.
   - Estilo com `StyleSheet.create` mais os tokens.
-  - Só tema claro, que é como o Foca é hoje. Se o modo escuro vier, ele entra como um segundo tema em `themes.ts`.
+  - O app usa só o tema claro, que é como o Foca é hoje.
+  - **Modo escuro** (pedido do Miguel de 14/12/2026): o `themes.ts` tem o modelo do tema escuro (`darkTheme`), com os mesmos nomes de uso do claro e as cores ainda a escolher. Os dois temas saem da mesma função (`createTheme`): só as cores mudam. Cada cor vazia (`''`) espera a escolha, sempre com um nome da paleta (cor nova entra primeiro no `tokens.ts`); o teste do tema confere.
+  - **Ligar o modo escuro** é outro passo, depois das cores:
+    1. decidir quando ele vale: seguindo o sistema do aparelho ou por uma escolha no app (decisão de produto);
+    2. o `useTheme()` escolhe o tema pelo `useColorScheme()` do React Native;
+    3. o tema de navegação ganha a versão escura, a partir do `DarkTheme` do Expo Router, e a `StatusBar` acompanha o tema;
+    4. o `userInterfaceStyle` do `app.config.ts` passa de `light` para `automatic`. No Android, isso depende do `expo-system-ui`, que já está instalado. É configuração nativa: pede build novo.
   - As fontes da marca (Uncage nos títulos e Mozilla Text no texto) entram quando os arquivos estiverem em `assets/fonts/`. Até lá, fonte do sistema.
   - Os valores iniciais saem da paleta do CESS. Quando as telas da v2 (foca-mobile) forem portadas, os tokens são conferidos com elas.
 
@@ -348,7 +356,8 @@ Estado global do app que não vem do servidor e não pertence a nenhuma feature.
 ```text
 supabase/
 ├── README.md     aviso de pasta inativa + o que a fase de mudança precisa resolver
-├── config.toml   configuração do Supabase local (gerada pelo supabase init)
+├── config.jsonc  configuração do Supabase local (gerada pelo supabase init do Supabase CLI 3)
+├── .gitignore    gerado pelo supabase init: deixa o estado local do CLI (.temp/) fora do git
 ├── migrations/   (vazia) mudanças no banco, um arquivo por mudança, em ordem de data
 ├── functions/    (vazia) Edge Functions (Deno)
 ├── tests/        (vazia) testes do banco (pgTAP, rodados com supabase test db)
@@ -377,7 +386,7 @@ Mesmo depois da mudança, vale a regra do Foca: funcionalidade nova nasce no ser
 
 | Variante | Quando é usada | Nome no aparelho | ID Android e iOS | Supabase |
 |---|---|---|---|---|
-| `development` | `npx expo start` e build de desenvolvimento | Foca (Dev) | `br.com.cessetembro.foca.dev` | foca-dev |
+| `development` | `pnpm start` e build de desenvolvimento | Foca (Dev) | `br.com.cessetembro.foca.dev` | foca-dev |
 | `preview` | Build de teste interno (EAS) | Foca (Preview) | `br.com.cessetembro.foca.preview` | A definir na fase de publicação |
 | `production` | Build das lojas | Foca | `br.com.cessetembro.foca` | Produção |
 
@@ -523,10 +532,10 @@ app ──► screens ──► features ──► components ──► theme ·
 
 ### 9.8 Travas automáticas (decisão de 10/12/2026: no commit e no GitHub)
 
-- **Antes de cada commit** (Husky + lint-staged): formata e roda o lint só nos arquivos alterados. Se falhar, o commit não acontece: corrija e commite de novo.
-- **Em cada PR** (GitHub Actions): `pnpm lint`, `pnpm typecheck` e `pnpm test`. Se ficar vermelho, não dá merge.
+- **Antes de cada commit** (Husky + lint-staged): formata e roda o lint só nos arquivos do commit. O `.husky/pre-commit` roda `pnpm exec lint-staged`, configurado no `package.json`: ESLint `--fix` e Prettier nos `.ts`, `.tsx`, `.js` e `.mjs`; Prettier nos `.json`, `.md`, `.yml` e `.yaml`. Se falhar, o commit não acontece: corrija e commite de novo. A primeira instalação de um clone liga o hook sozinha (script `prepare`). O pnpm 12 pula esse script quando o `node_modules` já está em dia, então, se o hook não rodar, ligue com `pnpm exec husky`.
+- **Em cada PR** (GitHub Actions, `.github/workflows/ci.yml`): `pnpm lint`, `pnpm typecheck` e `pnpm test`. Também roda em push na `main` (ou `master`) e à mão, pela aba Actions. Se ficar vermelho, não dá merge.
 - **Na sua máquina, tudo de uma vez:** `pnpm check`.
-- O workflow já fica pronto no repositório e passa a rodar quando o projeto estiver no GitHub. Criar o repositório na organização cess-tech é com o Kadu, que é o owner.
+- O workflow roda no repositório do GitHub em que o projeto estiver (hoje, o do Miguel). Levar o repositório para a organização cess-tech é com o Kadu, que é o owner.
 
 ### 9.9 Segredos
 
@@ -564,7 +573,7 @@ app ──► screens ──► features ──► components ──► theme ·
 ## 12. Pendências fora do código
 
 - **LICENSE:** veio do template do Expo (MIT, em nome da Expo). Num app privado da empresa, isso precisa ser decidido com o Kadu.
-- **Repositório no GitHub (cess-tech) e projeto no EAS:** dependem do Kadu (owner da organização; conta e custo do EAS).
+- **Repositório no GitHub (cess-tech) e projeto no EAS:** dependem do Kadu (owner da organização; conta e custo do EAS). Hoje o repositório está no GitHub do Miguel.
 - **Supabase do build de preview:** foca-dev ou produção, a definir na fase de publicação.
 - **Telas da v2 no foca-mobile:** comparar tokens e componentes quando a migração começar.
 
@@ -584,3 +593,4 @@ app ──► screens ──► features ──► components ──► theme ·
 - **11/12/2026 (Miguel, depois da Etapa 2):**
   - paleta com os nomes do foca-app (gelo, marinho, amarelo, verde-mar, magenta, vermelho e laranja), no lugar dos nomes da v1 (turquesa claro, laranja pastel, carmim, azure e azul). O laranja `#ec8e5d`, que faltava, entrou como `warning`;
   - o pnpm não instala as skills para agentes que vêm nos pacotes (a do `expo-sqlite` foi negada em `permissions`, no `pnpm-workspace.yaml`).
+- **14/12/2026 (Miguel, depois da Etapa 3):** modelo do tema escuro em `src/theme/themes.ts`, com os mesmos nomes de uso do claro e as cores vazias para o Miguel escolher. O app continua só claro até as cores serem escolhidas e o modo escuro ser ligado (seção 5).

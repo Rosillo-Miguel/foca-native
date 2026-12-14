@@ -12,6 +12,7 @@
   "main": "expo-router/entry",
   "scripts": {
     "preinstall": "node scripts/so-pnpm.mjs",
+    "prepare": "husky",
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
@@ -23,7 +24,8 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "check": "pnpm lint && pnpm typecheck && pnpm test"
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "gen:types": "node --env-file-if-exists=.env.local scripts/gen-types.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -64,9 +66,12 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-import-resolver-typescript": "^3.10.1",
     "eslint-plugin-prettier": "^5.5.7",
+    "husky": "^9.1.7",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.2",
+    "supabase": "^3.6.0",
     "test-renderer": "^1.3.3",
     "typescript": "~6.0.3"
   },
@@ -85,5 +90,12 @@
       "app.config.ts",
       "!**/*.d.ts"
     ]
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs}": [
+      "eslint --fix --no-warn-ignored",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": "prettier --write"
   }
 }

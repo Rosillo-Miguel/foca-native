@@ -1,0 +1,20 @@
+# Fluxo do Maestro: abre o build de desenvolvimento e confere a tela de diagnóstico, achando os
+# elementos pelo testID (no Maestro, "id"). Como instalar e rodar: __e2e__/README.md.
+appId: br.com.cessetembro.foca.dev
+---
+# Fecha e abre o app. O build de desenvolvimento reabre sozinho o último projeto que abriu (o
+# Metro desta máquina): por isso o app precisa ter aberto uma vez com o pnpm start rodando.
+- launchApp
+
+# A tela de diagnóstico abriu. A primeira carga do JavaScript pelo Metro pode demorar.
+- extendedWaitUntil:
+    visible:
+      id: diagnostico-titulo
+    timeout: 120000
+
+# A conexão com o Supabase respondeu "Ok (Auth <versão>)". O texto é expressão regular.
+- extendedWaitUntil:
+    visible:
+      id: diagnostico-conexao-value
+      text: 'Ok \(Auth .+\)'
+    timeout: 30000

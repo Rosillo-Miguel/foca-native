@@ -5,3 +5,7 @@ assets/app/expo.icon/
 docs/
 # Gerado pelo pnpm gen:types, no formato do Supabase.
 src/types/database.ts
+# Gerado pelo supabase init, no formato do Supabase CLI.
+supabase/config.jsonc
+# Estado local do Supabase CLI. Já fica fora do git pelo supabase/.gitignore, que o Prettier não lê.
+supabase/.temp/

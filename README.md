@@ -1,10 +1,20 @@
-# Welcome to your Expo app 👋
+# Foca - app de cursos 👋
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicativo do Centro Empressarial Sete de Setembro, desenvolvido com
 
-## Get started
+- React-Native;
+- Typescript;
+- Supabase;
 
-1. Install dependencies
+## Como iniciar
+
+### Pre-requisitos
+
+- Node JS
+
+### Instalação
+
+1. Instale o pnpm
 
    ```bash
    npm install

@@ -1,0 +1,4 @@
+-- Dados de exemplo para o banco LOCAL do Supabase (supabase db reset). Vazio de propósito.
+--
+-- A pasta supabase/ está INATIVA (supabase/README.md): o banco do Foca continua no foca-app.
+-- Este arquivo só ganha conteúdo na fase de mudança das migrations, e nunca com dado real de aluno.

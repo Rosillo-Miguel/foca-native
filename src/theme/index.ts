@@ -3,10 +3,11 @@ import { DefaultTheme, type Theme as NavigationTheme } from 'expo-router';
 import { lightTheme, type Theme } from './themes';
 
 export * from './tokens';
-export { lightTheme, type ColorName, type TextVariant, type Theme } from './themes';
+export { darkTheme, lightTheme, type ColorName, type TextVariant, type Theme } from './themes';
 
-// O tema em uso. Hoje é sempre o claro; se o escuro vier, é aqui que se escolhe entre os dois
-// (pelo useColorScheme), e nenhum componente muda.
+// O tema em uso. Hoje é sempre o claro: o darkTheme ainda é um modelo com as cores a escolher.
+// Quando o modo escuro for ligado, é aqui que se escolhe entre os dois (pelo useColorScheme), e
+// nenhum componente muda.
 export function useTheme(): Theme {
   return lightTheme;
 }
