@@ -185,7 +185,8 @@ O social-app do Bluesky é um app grande em React Native e Expo, de código aber
 
 - **O que é:** scripts de manutenção, rodados com `pnpm <comando>`. Hoje:
   - `so-pnpm.mjs`: roda antes de cada instalação (`preinstall`) e faz falhar, com uma mensagem clara, a instalação feita pelo npm, yarn ou bun;
-  - `gen-types.mjs` (`pnpm gen:types`): gera `src/types/database.ts` a partir do foca-dev, só lendo o banco. Precisa do `SUPABASE_PROJECT_REF` no `.env.local` e do login do Supabase CLI, feito uma vez na máquina (`pnpm exec supabase login`).
+  - `gen-types.mjs` (`pnpm gen:types`): gera `src/types/database.ts` a partir do foca-dev, só lendo o banco. Precisa do `SUPABASE_PROJECT_REF` no `.env.local` e do login do Supabase CLI, feito uma vez na máquina (`pnpm exec supabase login`);
+  - `teste-memoria-agents.mjs` (`pnpm test:memoria`, também dentro do `pnpm check`): testa o gatilho da memória (`.claude/hooks/`), igual ao do foca-app.
 - **Regra:** script em Node (`.mjs`), nunca em bash ou PowerShell, para rodar igual no Windows e no Mac.
 
 ### `supabase/`
@@ -533,9 +534,9 @@ app ──► screens ──► features ──► components ──► theme ·
 ### 9.8 Travas automáticas (decisão de 10/12/2026: no commit e no GitHub)
 
 - **Antes de cada commit** (Husky + lint-staged): formata e roda o lint só nos arquivos do commit. O `.husky/pre-commit` roda `pnpm exec lint-staged`, configurado no `package.json`: ESLint `--fix` e Prettier nos `.ts`, `.tsx`, `.js` e `.mjs`; Prettier nos `.json`, `.md`, `.yml` e `.yaml`. Se falhar, o commit não acontece: corrija e commite de novo. A primeira instalação de um clone liga o hook sozinha (script `prepare`). O pnpm 12 pula esse script quando o `node_modules` já está em dia, então, se o hook não rodar, ligue com `pnpm exec husky`.
-- **Em cada PR** (GitHub Actions, `.github/workflows/ci.yml`): `pnpm lint`, `pnpm typecheck` e `pnpm test`. Também roda em push na `main` (ou `master`) e à mão, pela aba Actions. Se ficar vermelho, não dá merge.
-- **Na sua máquina, tudo de uma vez:** `pnpm check`.
-- O workflow roda no repositório do GitHub em que o projeto estiver (hoje, o do Miguel). Levar o repositório para a organização cess-tech é com o Kadu, que é o owner.
+- **Em cada PR** (GitHub Actions, `.github/workflows/ci.yml`): `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm test:memoria`. Também roda em push na `main` (ou `master`) e à mão, pela aba Actions. Se ficar vermelho, não dá merge.
+- **Na sua máquina, tudo de uma vez:** `pnpm check` (as mesmas quatro conferências).
+- O repositório está na organização cess-tech (`cess-tech/foca-native`), onde o workflow roda.
 
 ### 9.9 Segredos
 
@@ -573,7 +574,7 @@ app ──► screens ──► features ──► components ──► theme ·
 ## 12. Pendências fora do código
 
 - **LICENSE:** veio do template do Expo (MIT, em nome da Expo). Num app privado da empresa, isso precisa ser decidido com o Kadu.
-- **Repositório no GitHub (cess-tech) e projeto no EAS:** dependem do Kadu (owner da organização; conta e custo do EAS). Hoje o repositório está no GitHub do Miguel.
+- **Projeto no EAS:** depende do Kadu (conta e custo do EAS). O repositório já está na organização cess-tech (`cess-tech/foca-native`).
 - **Supabase do build de preview:** foca-dev ou produção, a definir na fase de publicação.
 - **Telas da v2 no foca-mobile:** comparar tokens e componentes quando a migração começar.
 
