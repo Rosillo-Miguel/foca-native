@@ -1,66 +1,57 @@
 # Foca - app de cursos 👋
 
-Aplicativo do Centro Empressarial Sete de Setembro, desenvolvido com
+Aplicativo do Centro Empresarial Sete de Setembro (CESS) para Android e iPhone, desenvolvido com:
 
-- React-Native;
-- Typescript;
-- Supabase;
+- React Native, com Expo SDK 58 e Expo Router;
+- TypeScript;
+- Supabase (banco, login e arquivos).
 
-## Como iniciar
+É o app nativo do **Foca — Cursos**. O site e o painel admin ficam no foca-app, e os dois usam o
+mesmo servidor: a regra de negócio nasce no servidor, e o app só exibe.
 
-### Pre-requisitos
+> **Estado:** esqueleto (Fase 00). O app abre numa tela técnica de diagnóstico, que confere a
+> conexão com o Supabase. As telas de produto entram na fase de migração.
 
-- Node JS
+## Como rodar
 
-### Instalação
+Passo a passo completo, do zero até o app aberto (pré-requisitos, `.env.local`, build de
+desenvolvimento e problemas comuns no Windows): **[`docs/como-rodar.md`](docs/como-rodar.md)**.
 
-1. Instale o pnpm
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Em resumo, com Node 26, pnpm e Android Studio instalados:
 
 ```bash
-npm run reset-project
+pnpm install
+# copie o .env.example para .env.local e preencha
+pnpm android
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Estrutura
 
-### Other setup steps
+Onde fica cada coisa, por que e as regras do padrão: **[`docs/estrutura.md`](docs/estrutura.md)**,
+a fonte da verdade do projeto.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```text
+src/app/        rotas (Expo Router)          src/theme/    cores, espaçamentos, fontes
+src/screens/    telas                        src/locale/   textos (pt-BR)
+src/features/   assuntos do Foca             src/lib/      Supabase, React Query, logger, erros
+src/components/ peças visuais genéricas      src/env/      ambiente validado
+```
 
-## Learn more
+## Comandos
 
-To learn more about developing your project with Expo, look at the following resources:
+| Comando                      | O que faz                                                   |
+| ---------------------------- | ----------------------------------------------------------- |
+| `pnpm start`                 | Sobe o Metro (servidor de desenvolvimento)                  |
+| `pnpm android`               | Build de desenvolvimento no Android                         |
+| `pnpm check`                 | Lint + tipos + testes. Rode antes de commitar               |
+| `pnpm format`                | Prettier em tudo                                            |
+| `pnpm gen:types`             | Tipos do banco (`src/types/database.ts`), lidos do foca-dev |
+| `pnpm expo install <pacote>` | Instala pacote na versão compatível com o SDK               |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Lista completa em [`docs/como-rodar.md`](docs/como-rodar.md#4-comandos).
 
-## Join the community
+## Para quem usa agentes de IA
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+As regras para o Claude Code e outros agentes estão no [`AGENTS.md`](AGENTS.md). O `CLAUDE.md` só
+importa esse arquivo. O histórico de cada rodada de trabalho fica em
+[`docs/memoria/`](docs/memoria/README.md).

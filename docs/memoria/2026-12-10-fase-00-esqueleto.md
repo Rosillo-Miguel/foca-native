@@ -1,4 +1,4 @@
-## FASE 00: ESQUELETO DO FOCA-NATIVE (10/12/2026; conduzida pelo Miguel; branch `feat/esqueleto`; sem banco; Etapa 1 commitada em 11/12; Etapa 2 commitada em 11/12; Etapa 3 commitada e PR #1 na `main` em 14/12; Etapa 4 feita em 14/12, aguardando commit; Etapa 5 PENDENTE)
+## FASE 00: ESQUELETO DO FOCA-NATIVE (10/12/2026; conduzida pelo Miguel; branch `feat/esqueleto`; sem banco; Etapa 1 commitada em 11/12; Etapa 2 commitada em 11/12; Etapa 3 commitada e PR #1 na `main` em 14/12; Etapa 4 commitada e PR #2 na `main` em 14/12; Etapa 5 feita em 14/12, aguardando commit)
 
 ### Contexto
 
@@ -309,24 +309,59 @@
   git sem nada no stage, e o lint-staged rodou as tarefas nos arquivos alterados (`--diff=HEAD`).
   `pnpm dlx expo-doctor` 19/20: ver as pendências.
 
+### Respostas do Miguel depois da Etapa 4 (14/12)
+
+- Commitou o modelo do tema escuro (`6352c56`) e a Etapa 4 (`b301d14`) e fez o merge do PR #2
+  (`cess-tech/feat/temas` → `main`, merge `184c507`). O repositório passou para a organização
+  **cess-tech** (remote `github-cess`, `https://github.com/cess-tech/foca-native.git`); o `origin`
+  ainda é o do Miguel. Ao retomar, a `main` local já estava igual à `github-cess/main`, e a
+  `feat/esqueleto` foi avançada até ela (`--ff-only`).
+- Encurtou o `.env.example`: tirou os comentários de onde achar o ref e o aviso de não renomear para
+  `SUPABASE_PROJECT_ID`. O aviso continua no `AGENTS.md` (regras permanentes).
+
+### Etapa 5: documentação e entrega (14/12)
+
+- **Feito:**
+  - **versões do SDK:** `pnpm expo install --fix` levou `expo` a 58.1.3, `expo-router` a 58.1.0,
+    `expo-dev-client` a 58.0.23 e `expo-sqlite` a 58.0.19 (expo-doctor 20/20). Na primeira rodada, o
+    passo que o Expo roda por dentro depois de atualizar o próprio `expo` (`npx expo install --fix`)
+    falhou; a segunda rodada instalou os outros três;
+  - **`CLAUDE.md`** igual ao do foca-app (o texto de `CLAUDE_MD_PADRAO`), **`.claude/hooks/`**
+    (`memoria-agents.mjs` e `memoriaRegras.mjs`, cópias com os comentários adaptados),
+    **`.claude/settings.json`** com o gatilho `SessionStart` mais o plugin do Expo que já estava, e
+    **`scripts/teste-memoria-agents.mjs`** (`pnpm test:memoria`, 42 verificações), sem os casos que
+    dependem de commits do foca-app. Entrou no `pnpm check` e na CI;
+  - **`AGENTS.md`** em português, no formato do foca-app: nota da memória, como se comportar, o Expo
+    mudou, comandos com pnpm, "Padrão do foca-native" (tabela "onde coloco isso?", direção das
+    importações, nomes, regras de código: servidor primeiro, sem `select('*')`, sem Base64), projeto
+    nativo, regras permanentes e onde está o histórico;
+  - **`docs/como-rodar.md`**: pré-requisitos, `.env.local`, build de desenvolvimento, comandos e
+    problemas do Windows (o `--`, finais de linha, o hook, o Metro travando a instalação, o celular
+    sem alcançar o Metro e o emulador em 8 GB);
+  - **`README.md`** com o título e a abertura do Miguel ("Empressarial" corrigido para "Empresarial");
+  - **`docs/estrutura.md`** conferido: `scripts/` com o teste do gatilho, 9.8 com o `test:memoria` e o
+    repositório na cess-tech (seções 9.8 e 12).
+- **Achado:** com o pnpm, o `--` chega ao comando. `pnpm test -- --listTests` virou
+  `jest -- --listTests`, e o Jest respondeu "No tests found" com código 0: passa sem testar nada. O
+  certo é `pnpm test --listTests`. Registrado no `docs/como-rodar.md`.
+- **Prova:** `pnpm check` verde (lint, tipos, 115 testes e 42 verificações do gatilho);
+  `pnpm format:check` verde; `pnpm dlx expo-doctor` 20/20; o comando real do `SessionStart` não
+  imprime nada neste repositório (memória no lugar).
+
 ### Pendências
 
+- **Build de desenvolvimento novo** no celular (`pnpm android`): `expo-dev-client` e `expo-sqlite`
+  mudaram de versão. O celular não estava conectado na Etapa 5.
 - Os textos de `errors.json`, que são provisórios.
-- **`Intl.PluralRules`:** o app abriu sem aviso, mas nenhuma chave com plural (`count`) foi usada ainda.
-  Conferir no aparelho quando a primeira entrar.
-- **`docs/como-rodar.md` (Etapa 5):** explicar o celular pelo cabo e o Metro pelo Wi-Fi (liberar o
-  Node.js no firewall do Windows, na rede privada, ou abrir pelo `localhost` com o `adb reverse`), e o
-  emulador num PC de 8 GB (cold boot, `-gpu host`, pouca RAM).
-- **JDK 25:** funcionou no build da Etapa 3, embora a documentação recomende o 17. Fica registrado; se
-  algum build quebrar por causa do Java, o primeiro passo é testar com o 17.
+- **`Intl.PluralRules`:** nenhuma chave com plural (`count`) foi usada ainda. Conferir no aparelho
+  quando a primeira entrar.
+- **JDK 25:** funcionou, embora a documentação recomende o 17. Se um build quebrar por causa do Java,
+  o primeiro passo é testar com o 17.
 - **`appVersionSource` no `eas.json`:** fica para a fase de publicação. Ao atualizar o Node ou o pnpm da
   máquina, atualizar também o perfil `base` do `eas.json` e o `devEngines`.
-- **expo-doctor 19/20 (14/12):** a Expo publicou versões novas depois da Etapa 3: `expo` 58.1.3,
-  `expo-router` 58.1.0, `expo-dev-client` 58.0.23 e `expo-sqlite` 58.0.19. Atualizar com
-  `pnpm expo install --fix` no começo da Etapa 5, com `pnpm check` e build de desenvolvimento novo no
-  celular (dois desses pacotes têm código nativo).
-- **Maestro:** o `__e2e__/diagnostico.yaml` ainda não rodou (o Maestro não foi instalado). Na primeira
-  vez, conferir se o `id` acha o `testID` da linha da conexão no Android.
-- **CI:** a primeira rodada no GitHub acontece no próximo PR; conferir se fica verde.
-- **`docs/como-rodar.md` (Etapa 5):** parar o Metro antes de instalar pacote (o erro do Windows acima) e
-  ligar o hook com `pnpm exec husky` se ele não rodar.
+- **Maestro:** o `__e2e__/diagnostico.yaml` ainda não rodou. Na primeira vez, conferir se o `id` acha
+  o `testID` da linha da conexão no Android.
+- **CI:** conferir se a primeira rodada no GitHub (cess-tech) fica verde.
+- **Cores do modo escuro:** o Miguel escolhe; depois, ligar o modo escuro (seção 5 do `estrutura.md`).
+- **Fora do código (seção 12 do `estrutura.md`):** o `LICENSE` do template do Expo, o projeto no EAS
+  e as fontes da marca.
