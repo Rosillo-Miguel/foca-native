@@ -1,6 +1,6 @@
 import { DefaultTheme } from 'expo-router';
 
-import { lightTheme, navigationTheme, palette, useTheme } from './index';
+import { darkTheme, lightTheme, navigationTheme, palette, useTheme } from './index';
 
 describe('tema', () => {
   it('guarda a paleta oficial do CESS com os nomes do foca-app (docs/estrutura.md, seção 5)', () => {
@@ -36,6 +36,28 @@ describe('tema', () => {
 
   it('useTheme devolve o tema claro', () => {
     expect(useTheme()).toBe(lightTheme);
+  });
+
+  describe('modelo do modo escuro', () => {
+    it('tem os mesmos nomes de uso do tema claro', () => {
+      expect(Object.keys(darkTheme.colors).sort()).toEqual(Object.keys(lightTheme.colors).sort());
+    });
+
+    it('só aceita cor da paleta ou vazio (cor ainda a escolher)', () => {
+      const permitidas: string[] = ['', ...Object.values(palette)];
+      for (const cor of Object.values(darkTheme.colors)) {
+        expect(permitidas).toContain(cor);
+      }
+    });
+
+    it('monta o texto como o tema claro, trocando só as cores', () => {
+      const { color: _corClara, ...tituloClaro } = lightTheme.text.title;
+      const { color: corEscura, ...tituloEscuro } = darkTheme.text.title;
+      expect(tituloEscuro).toEqual(tituloClaro);
+      expect(corEscura).toBe(darkTheme.colors.textStrong);
+      expect(darkTheme.text.body.color).toBe(darkTheme.colors.text);
+      expect(darkTheme.text.caption.color).toBe(darkTheme.colors.textMuted);
+    });
   });
 
   it('monta o tema de navegação com as cores do tema e mantém as fontes do Expo Router', () => {
