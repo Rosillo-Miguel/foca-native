@@ -1,0 +1,18 @@
+{
+  "titulo": "Diagnóstico",
+  "aviso": "Tela técnica provisória do esqueleto. Sai quando a primeira tela de produto entrar.",
+  "variante": "Variante",
+  "versao": "Versão do app",
+  "versaoValor": "{{versao}} (build {{build}})",
+  "sistema": "Sistema",
+  "sistemaAndroid": "Android (API {{versao}})",
+  "sistemaIos": "iOS {{versao}}",
+  "idioma": "Idioma",
+  "supabase": "Supabase",
+  "conexao": "Conexão com o Supabase",
+  "verificando": "Verificando…",
+  "conectado": "Ok (Auth {{versao}})",
+  "falhou": "Falhou: {{mensagem}}",
+  "naoInformado": "não informado",
+  "testarDeNovo": "Testar de novo"
+}

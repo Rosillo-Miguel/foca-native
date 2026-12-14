@@ -6,7 +6,7 @@ import {
   FunctionsRelayError,
 } from '@supabase/supabase-js';
 
-import { AppError, isClientError, toAppError } from './errors';
+import { AppError, appErrorFromStatus, isClientError, toAppError } from './errors';
 
 // Erro do PostgREST como o supabase-js devolve: objeto simples, sem o status HTTP.
 function postgrest(code: string, message = 'erro do banco') {
@@ -86,6 +86,23 @@ describe('toAppError', () => {
       ['null', null],
     ])('trata %s como unknown', (_caso, erro) => {
       expect(toAppError(erro).code).toBe('unknown');
+    });
+  });
+});
+
+describe('appErrorFromStatus', () => {
+  it.each([
+    [401, 'unauthorized'],
+    [403, 'forbidden'],
+    [404, 'notFound'],
+    [409, 'conflict'],
+    [422, 'badRequest'],
+    [503, 'server'],
+  ])('traduz o status %i em %s', (status, codigo) => {
+    expect(appErrorFromStatus(status, 'detalhe')).toMatchObject({
+      code: codigo,
+      status,
+      message: 'detalhe',
     });
   });
 });

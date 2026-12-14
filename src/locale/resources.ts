@@ -1,10 +1,12 @@
 import common from './locales/pt-BR/common.json';
+import diagnostico from './locales/pt-BR/diagnostico.json';
 import errors from './locales/pt-BR/errors.json';
 
-// Os textos do app, um arquivo por assunto (namespace). Idioma novo (ex.: es-MX) é uma pasta nova
-// em locales/ com os mesmos arquivos, registrada aqui e em SUPPORTED_LANGUAGES.
+// Os textos do app, um arquivo por assunto (namespace). Namespace novo é importado e registrado
+// aqui. Idioma novo (ex.: es-MX) é uma pasta nova em locales/ com os mesmos arquivos, registrada
+// aqui também; a lista de idiomas suportados sai daqui.
 export const resources = {
-  'pt-BR': { common, errors },
+  'pt-BR': { common, diagnostico, errors },
 } as const;
 
 export type Language = keyof typeof resources;

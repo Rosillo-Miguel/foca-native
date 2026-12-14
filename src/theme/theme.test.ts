@@ -3,24 +3,27 @@ import { DefaultTheme } from 'expo-router';
 import { lightTheme, navigationTheme, palette, useTheme } from './index';
 
 describe('tema', () => {
-  it('guarda a paleta oficial do CESS (docs/estrutura.md, seção 5)', () => {
+  it('guarda a paleta oficial do CESS com os nomes do foca-app (docs/estrutura.md, seção 5)', () => {
     expect(palette).toMatchObject({
-      turquesaClaro: '#edfffc',
-      laranjaPastel: '#fac66d',
+      gelo: '#edfffc',
+      marinho: '#2f346a',
+      amarelo: '#fac66d',
+      verdeMar: '#25798f',
       magenta: '#b13e6f',
-      carmim: '#b12c47',
-      azure: '#25798f',
-      azul: '#2f346a',
+      vermelho: '#b12c47',
+      laranja: '#ec8e5d',
       white: '#ffffff',
     });
   });
 
-  it('dá os nomes de uso combinados: fundo branco, primária azul, CTA laranja e perigo carmim', () => {
+  it('dá os nomes de uso combinados: fundo branco, primária marinho, CTA amarelo e perigo vermelho', () => {
     expect(lightTheme.colors).toMatchObject({
       background: palette.white,
-      primary: palette.azul,
-      cta: palette.laranjaPastel,
-      danger: palette.carmim,
+      primary: palette.marinho,
+      cta: palette.amarelo,
+      danger: palette.vermelho,
+      warning: palette.laranja,
+      success: palette.verdeMar,
     });
   });
 
@@ -36,7 +39,7 @@ describe('tema', () => {
   });
 
   it('monta o tema de navegação com as cores do tema e mantém as fontes do Expo Router', () => {
-    expect(navigationTheme.colors.primary).toBe(palette.azul);
+    expect(navigationTheme.colors.primary).toBe(palette.marinho);
     expect(navigationTheme.colors.background).toBe(palette.white);
     expect(navigationTheme.fonts).toBe(DefaultTheme.fonts);
     expect(navigationTheme.dark).toBe(false);

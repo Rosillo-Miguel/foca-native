@@ -63,6 +63,11 @@ export function toAppError(error: unknown): AppError {
   return new AppError('unknown', { message: messageOf(error), cause: error });
 }
 
+// Para quem chama um endereço com fetch e recebe uma resposta de erro (status fora de 200–299).
+export function appErrorFromStatus(status: number, message?: string): AppError {
+  return new AppError(codeFromStatus(status), { message, status });
+}
+
 // --- Rede ---------------------------------------------------------------------------------
 
 // O fetch do React Native falha com "Network request failed". O cliente do Supabase repassa a
