@@ -26,6 +26,8 @@ export const APP_VERSION = Application.nativeApplicationVersion;
 export const BUILD_NUMBER = Application.nativeBuildVersion;
 
 export const PLATFORM = Platform.OS;
+// Versão do sistema: no Android, o nível da API (37); no iOS, a versão (18.0).
+export const OS_VERSION = String(Platform.Version);
 export const IS_IOS = Platform.OS === 'ios';
 export const IS_ANDROID = Platform.OS === 'android';
 

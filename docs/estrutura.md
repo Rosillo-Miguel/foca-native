@@ -206,7 +206,7 @@ As travas automáticas. Ver a seção 9.8.
 | `app.config.ts` | Configuração do app em TypeScript. Lê `APP_VARIANT` e monta nome, IDs e esquema de link de cada variante (seção 7) |
 | `eas.json` | Perfis de build no EAS; cada perfil define o seu `APP_VARIANT` e herda do perfil `base` as versões fixas do Node e do pnpm, as mesmas da sua máquina |
 | `AGENTS.md` / `CLAUDE.md` | Iguais aos do foca-app (decisão do Miguel de 11/12/2026). O `AGENTS.md` é a memória do projeto: só o que vale para qualquer tarefa, com o histórico em `docs/memoria/`. O `CLAUDE.md` tem a nota padrão e a linha `@AGENTS.md`, e nunca recebe conteúdo. Se receber (num merge com uma branch antiga, por exemplo), o gatilho `.claude/hooks/memoria-agents.mjs` move esse conteúdo para o `AGENTS.md` ao abrir a sessão do Claude Code |
-| `package.json` / `pnpm-workspace.yaml` | Dependências e comandos / configurações do pnpm: `nodeLinker: hoisted`, os pacotes que podem rodar script na instalação (`allowBuilds`), versões fixadas (`overrides`) e patches (`patchedDependencies`). O `devEngines` do `package.json` fixa a versão do pnpm |
+| `package.json` / `pnpm-workspace.yaml` | Dependências e comandos / configurações do pnpm: `nodeLinker: hoisted`, os pacotes que podem rodar script na instalação (`allowBuilds`), o que mais cada pacote pode fazer, como instalar skills para agentes (`permissions`), versões fixadas (`overrides`) e patches (`patchedDependencies`). O `devEngines` do `package.json` fixa a versão do pnpm |
 | `.env.example` / `.env.local` | O primeiro vai para o git só com os nomes das variáveis; o segundo é seu, com os valores, e nunca vai para o git |
 | `.gitattributes` / `.editorconfig` | Final de linha LF e indentação iguais no Windows e no Mac. Sem isso, o Prettier acusa arquivos inteiros como alterados no Windows |
 | `.nvmrc` | Versão do Node do projeto |
@@ -219,7 +219,7 @@ As travas automáticas. Ver a seção 9.8.
 
 - **O que é:** cada arquivo é um endereço do app (Expo Router). Um `_layout.tsx` define a navegação daquele nível (pilha, abas). Pastas entre parênteses, como `(auth)` e `(app)`, organizam sem aparecer no endereço.
 - **Papel (decisão do Miguel de 11/12/2026):** `src/app/` não guarda telas nem funcionalidades finais. Ele só junta o que vem das outras pastas, o papel que no Bluesky é do `App.tsx`, do `Navigation.tsx` e do `routes.ts`. Aqui, seguindo o padrão do Expo Router:
-  - o `_layout.tsx` da raiz faz o papel do `App.tsx`: providers, controle da splash e ErrorBoundary;
+  - o `_layout.tsx` da raiz faz o papel do `App.tsx`: providers (`GestureHandlerRootView`, React Query, idioma e tema de navegação), controle da splash e ErrorBoundary. A área segura (`SafeAreaProvider`) não entra ali, porque o Expo Router já a coloca na raiz;
   - os `_layout.tsx` dos grupos fazem o papel do `Navigation.tsx`: pilha, abas e proteção de rota;
   - o `routes.ts` não existe, porque o Expo Router gera os tipos das rotas sozinho (`typedRoutes`);
   - a splash nativa vem do plugin `expo-splash-screen` (no `app.config.ts`), e o `_layout.tsx` da raiz a esconde quando o app está pronto. Se um dia vier uma splash animada, o componente dela fica fora do `src/app/` e o `_layout.tsx` o usa.
@@ -233,7 +233,7 @@ As travas automáticas. Ver a seção 9.8.
   export { PerfilScreen as default } from '@/screens/Perfil';
   ```
 
-- **Hoje:** `_layout.tsx` (providers, pilha, ErrorBoundary e splash), `index.tsx` (a tela técnica de diagnóstico) e `+not-found.tsx`.
+- **Hoje:** `_layout.tsx` (providers, pilha, ErrorBoundary e splash), `index.tsx` (a tela técnica de diagnóstico) e `+not-found.tsx`. A pilha está sem cabeçalho por enquanto: as duas telas são técnicas e trazem o próprio título. O cabeçalho de cada grupo se decide com as telas de produto.
 - **Quando o login for migrado:** grupos `(auth)` para as telas públicas e `(app)` para a área logada, protegidos com `Stack.Protected`, recurso do Expo Router. Essa proteção é só de navegação; quem protege o dado é o RLS no banco.
 
 ### `src/screens/`: telas
@@ -284,8 +284,8 @@ As travas automáticas. Ver a seção 9.8.
 
 ### `src/theme/`: visual
 
-- `tokens.ts`: os valores brutos. Paleta oficial do CESS (Turquesa claro `#edfffc`, Laranja pastel `#fac66d`, Magenta `#b13e6f`, Carmim `#b12c47`, Azure `#25798f` e Azul `#2f346a`), branco e cinzas, espaçamentos (`xs` a `2xl`), raios, tamanhos de fonte e sombras.
-- `themes.ts`: o tema claro, que dá nome de uso aos valores: `background` (branco), `text`, `primary` (Azul), `cta` (Laranja pastel, dos botões de compra), `danger` (Carmim) etc.
+- `tokens.ts`: os valores brutos. Paleta oficial do CESS, com os mesmos nomes do foca-app (`_referencia/cores.css`, decisão do Miguel de 11/12/2026): Gelo `#edfffc`, Marinho `#2f346a`, Amarelo `#fac66d`, Verde-mar `#25798f`, Magenta `#b13e6f`, Vermelho `#b12c47` e Laranja `#ec8e5d`. Também branco e cinzas, espaçamentos (`xs` a `2xl`), raios, tamanhos de fonte e sombras.
+- `themes.ts`: o tema claro, que dá nome de uso aos valores: `background` (branco), `text`, `primary` (Marinho), `cta` (Amarelo, dos botões de compra), `danger` (Vermelho), `warning` (Laranja), `success` (Verde-mar) etc.
 - `index.ts`: `useTheme()` e o tema de navegação que o Expo Router usa nas barras.
 - **Regras:**
   - Nenhuma cor, espaçamento ou tamanho de fonte solto em componente: sempre token.
@@ -581,3 +581,6 @@ app ──► screens ──► features ──► components ──► theme ·
   - `src/app/` no padrão do Expo Router (opção A): os `_layout.tsx` fazem o papel do `App.tsx` e do `Navigation.tsx`, sem `routes.ts`. A outra opção, mudar a pasta das rotas com a opção `root` do plugin, foi descartada porque o próprio Expo Router recomenda não usá-la (seção 5);
   - Node 26.14.0 e pnpm 12.28.0 fixados no `eas.json`, num perfil `base` que os outros herdam;
   - a pasta `docs/` fica fora do Prettier (`.prettierignore`).
+- **11/12/2026 (Miguel, depois da Etapa 2):**
+  - paleta com os nomes do foca-app (gelo, marinho, amarelo, verde-mar, magenta, vermelho e laranja), no lugar dos nomes da v1 (turquesa claro, laranja pastel, carmim, azure e azul). O laranja `#ec8e5d`, que faltava, entrou como `warning`;
+  - o pnpm não instala as skills para agentes que vêm nos pacotes (a do `expo-sqlite` foi negada em `permissions`, no `pnpm-workspace.yaml`).

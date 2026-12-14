@@ -12,4 +12,4 @@ rodada fez, provas e pendências. A distribuição é a mesma do `docs/memoria/`
 
 ## dezembro de 2026
 
-- 10/12 — FASE 00: ESQUELETO DO FOCA-NATIVE (template do Expo vira a base do Foca, com o Supabase como servidor; só estrutura, sem telas de produto; branch `feat/esqueleto`; Etapa 1 commitada em 11/12 e pnpm no lugar do npm; Etapa 2, fundações do `src/`, em 11/12) → [2026-12-10-fase-00-esqueleto.md](2026-12-10-fase-00-esqueleto.md)
+- 10/12 — FASE 00: ESQUELETO DO FOCA-NATIVE (template do Expo vira a base do Foca, com o Supabase como servidor; só estrutura, sem telas de produto; branch `feat/esqueleto`; Etapa 1 commitada em 11/12 e pnpm no lugar do npm; Etapa 2, fundações do `src/`, em 11/12; Etapa 3, o app abrindo no celular, em 11/12) → [2026-12-10-fase-00-esqueleto.md](2026-12-10-fase-00-esqueleto.md)

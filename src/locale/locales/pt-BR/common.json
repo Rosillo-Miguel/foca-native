@@ -1,4 +1,9 @@
 {
   "loading": "Carregando",
-  "retry": "Tentar de novo"
+  "retry": "Tentar de novo",
+  "notFound": {
+    "title": "Página não encontrada",
+    "message": "Este endereço não existe no app.",
+    "goHome": "Voltar para o início"
+  }
 }

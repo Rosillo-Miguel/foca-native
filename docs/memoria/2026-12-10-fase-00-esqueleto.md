@@ -1,4 +1,4 @@
-## FASE 00: ESQUELETO DO FOCA-NATIVE (10/12/2026; conduzida pelo Miguel; branch `feat/esqueleto`; sem banco; Etapa 1 commitada em 11/12; Etapa 2 feita em 11/12, aguardando commit; Etapas 3 a 5 PENDENTES)
+## FASE 00: ESQUELETO DO FOCA-NATIVE (10/12/2026; conduzida pelo Miguel; branch `feat/esqueleto`; sem banco; Etapa 1 commitada em 11/12; Etapa 2 commitada em 11/12; Etapa 3 feita em 11/12, aguardando commit; Etapas 4 e 5 PENDENTES)
 
 ### Contexto
 
@@ -128,7 +128,7 @@
   - **Paleta com os nomes do `estrutura.md`:** turquesaClaro, laranjaPastel, magenta, carmim, azure e
     azul. O foca-app (`_referencia/cores.css`) chama as mesmas cores de gelo, amarelo, magenta,
     vermelho, verde-mar e marinho, e tem uma sétima, laranja `#ec8e5d`. Os cinzas e as sombras vêm do
-    foca-app.
+    foca-app. (Trocado depois para os nomes do foca-app: ver as respostas do Miguel abaixo.)
   - **Chaves de texto em inglês nos namespaces genéricos** (`common:retry`, `errors:network`). Segue a
     regra 1 da seção 9.3, e os códigos do `AppError` são as próprias chaves de `errors.json`. Os
     namespaces de negócio terão chaves em português.
@@ -153,17 +153,87 @@
   para agentes (`skills/expo-sqlite/SKILL.md`), e o pnpm pede aprovação para instalá-la. A instalação
   segue normalmente. Ficou pendente, sem aprovar nem negar: é decisão do Miguel.
 
+### Respostas do Miguel depois da Etapa 2 (11/12, commit da etapa: `73ccec3`)
+
+1. **Skill do `expo-sqlite`: negada.** Feito com `pnpm approve '!expo-sqlite'`. O pnpm gravou
+   `permissions: expo-sqlite: skills: false` no `pnpm-workspace.yaml`, agora com comentário, e o aviso
+   sumiu.
+2. **Paleta alinhada com o foca-app:** `gelo`, `marinho`, `amarelo`, `verdeMar`, `magenta`, `vermelho`
+   e `laranja` (`#ec8e5d`, a sétima cor, que faltava), na ordem do `_referencia/cores.css`. Os nomes
+   de uso seguem o mapa do foca-app: `primary` e títulos em marinho, `cta` em amarelo, `danger` em
+   vermelho, `success` em verde-mar e o novo `warning` em laranja. Seção 5 e histórico (seção 13) do
+   `docs/estrutura.md` atualizados.
+3. **O Miguel perguntou o que o `pnpm gen:types` faz.** Explicado na conversa: lê só a estrutura do
+   schema `public` do foca-dev, pela API do Supabase com o login do CLI, e grava o
+   `src/types/database.ts`. A autorização continua pendente.
+
+### Respostas do Miguel antes da Etapa 3 (11/12)
+
+1. **`pnpm gen:types` autorizado** (só leitura da estrutura do schema `public` do foca-dev). Roda na
+   Etapa 4.
+2. **`.env.local` preenchido pelo Miguel.** O Claude não lê o arquivo.
+3. Os ajustes depois da Etapa 2 (paleta e skill) ainda não estavam commitados quando a Etapa 3
+   começou: vão junto com ela, ou num commit à parte.
+
+### Etapa 3: o app abrindo (11/12)
+
+- **Feito:**
+  - `src/app/_layout.tsx` com `GestureHandlerRootView`, React Query, i18n, `ThemeProvider` com o
+    `navigationTheme`, `Stack` e `StatusBar` escura; splash presa até o primeiro desenho;
+    `ErrorBoundary` com o `ErrorView`, que registra no logger e esconde a splash;
+  - feature `src/features/diagnostico/`: `api.ts` com `GET /auth/v1/health`, `queries.ts`,
+    `components/InfoRow.tsx`, `index.ts`, `README.md` e `api.test.ts`;
+  - telas `src/screens/Diagnostico/` e `src/screens/NaoEncontrado/`, e as rotas finas `index.tsx` e
+    `+not-found.tsx`;
+  - textos em `diagnostico.json` e `common.json` (`notFound`);
+  - teste da tela (carregando, ok e erro com "Testar de novo") e `__tests__/rotas.test.tsx` com o
+    `renderRouter` do `expo-router/testing-library` sobre a `src/app/` de verdade.
+- **Decisões técnicas:**
+  - **Sem `SafeAreaProvider` no layout:** o Expo Router 58 já o coloca na raiz (`ExpoRoot`), e a página
+    de áreas seguras do Expo só manda acrescentar quando não há Expo Router. O `renderWithProviders`
+    continua com o dele, porque não usa o roteador.
+  - **`GestureHandlerRootView` entra:** a documentação do `react-native-gesture-handler` 3 manda envolver
+    o app com ele.
+  - **Pilha sem cabeçalho por enquanto:** as duas telas são técnicas e trazem o próprio título. O
+    cabeçalho de cada grupo se decide com as telas de produto. Registrado na seção 5 do
+    `docs/estrutura.md`.
+  - **Rota de saúde:** `/auth/v1/health` com o header `apikey`, conforme o `openapi.yaml` do Supabase
+    Auth (`/health`, responde `version`). Responde sem login e não lê tabela.
+  - **`useSupabaseHealthQuery`:** `staleTime: 0` e `retry: false`; a nova tentativa é o botão.
+  - **`appErrorFromStatus()`** novo em `src/lib/errors.ts`, para quem usa `fetch` direto; **`OS_VERSION`**
+    novo em `src/env/`.
+  - **`__mocks__/expo-network.ts`:** no Jest, o `addNetworkStateListener` imitado pelo `jest-expo`
+    devolvia `undefined`, e o `remove()` do `queryClient.ts` quebrava a desmontagem no teste das rotas.
+  - **`expo-env.d.ts` fora do ESLint:** o Expo o gera a cada `pnpm start`/`pnpm android`, fora do git
+    e sem quebra de linha no fim. Sem isso, o `pnpm check` falha depois de rodar o app.
+- **No aparelho:**
+  - **Emulador `Medium_Phone_API_37.0` (PC com 8 GB):**
+    - na primeira tentativa, carregado do snapshot com renderização por software, ficou "offline" no
+      `adb`;
+    - no cold boot com `-gpu host`, iniciou em 69 s, mas fechou sozinho com erro de janela
+      (`UpdateLayeredWindowIndirect failed`) durante o Gradle.
+  - **Celular do Miguel (moto g15, Android 15 / API 35, arm64-v8a), a pedido dele:**
+    - `pnpm android` com `BUILD SUCCESSFUL in 11m 14s` (JDK 25 do Android Studio, Gradle 9.4.1);
+    - o app abriu, mas não alcançou o Metro pelo Wi-Fi (`NoRouteToHostException: Host unreachable` em
+      `192.168.1.71:8081`). Aberto de novo pelo cabo (o `expo run:android` já faz o `adb reverse` da
+      8081) com
+      `adb shell am start -a android.intent.action.VIEW -d "exp+foca-native://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"`;
+    - **resultado:** "Foca (Dev)" com o diagnóstico: variante development, 1.0.0 (build 1), Android
+      (API 35), pt-BR, o host do foca-dev e **"Ok (Auth v2.199.0)"**. O `.env.local` chegou ao app.
+      `foca-dev://endereco-que-nao-existe` abriu "Página não encontrada", e "Voltar para o início"
+      voltou ao diagnóstico. Nenhum erro ou aviso no log do JavaScript.
+- **Prova:** `pnpm check` verde (lint, tipos e 112 testes em 13 arquivos); `pnpm format:check` verde;
+  `pnpm dlx expo-doctor` 20/20.
+
 ### Pendências
 
-- Confirmar a autorização do `pnpm gen:types` (Etapa 4).
-- O Miguel preenche o `.env.local` a partir do `.env.example` (criado na Etapa 2) antes do
-  `expo run:android` da Etapa 3.
-- A skill do `expo-sqlite` que o pnpm quer instalar: aprovar ou negar (`pnpm approve`).
-- Os nomes da paleta (os do `estrutura.md` ou os do foca-app) e os textos de `errors.json`, que são
-  provisórios.
-- **Na Etapa 3, no emulador:** o `Intl.PluralRules` do Hermes (o i18next usa) e as variáveis do
-  `.env.local` chegando ao app.
-- **JDK 25:** o JDK da máquina é o 25 (o JBR do Android Studio), e a documentação recomenda o 17. Ver na
-  Etapa 3, no `expo run:android`.
+- Os textos de `errors.json`, que são provisórios.
+- **`Intl.PluralRules`:** o app abriu sem aviso, mas nenhuma chave com plural (`count`) foi usada ainda.
+  Conferir no aparelho quando a primeira entrar.
+- **`docs/como-rodar.md` (Etapa 5):** explicar o celular pelo cabo e o Metro pelo Wi-Fi (liberar o
+  Node.js no firewall do Windows, na rede privada, ou abrir pelo `localhost` com o `adb reverse`), e o
+  emulador num PC de 8 GB (cold boot, `-gpu host`, pouca RAM).
+- **JDK 25:** funcionou no build da Etapa 3, embora a documentação recomende o 17. Fica registrado; se
+  algum build quebrar por causa do Java, o primeiro passo é testar com o 17.
 - **`appVersionSource` no `eas.json`:** fica para a fase de publicação. Ao atualizar o Node ou o pnpm da
   máquina, atualizar também o perfil `base` do `eas.json` e o `devEngines`.
