@@ -47,6 +47,7 @@ foca-native/
 ├── docs/
 │   ├── estrutura.md       Este documento
 │   ├── como-rodar.md      Preparar o PC/Mac, configurar o .env.local e abrir o app
+│   ├── pendencias-servidor.md  O que as telas esperam do servidor e ainda não existe (PR no foca-app)
 │   ├── memoria/           Histórico das rodadas: um .md por rodada + o índice (README.md)
 │   └── prompts/           Prompts das fases para o Claude Code, um .md por fase
 ├── jest/                  Configuração dos testes e utilitários (render com providers)
@@ -236,13 +237,14 @@ As travas automáticas. Ver a seção 9.8.
   export { PerfilScreen as default } from '@/screens/Perfil';
   ```
 
-- **Hoje** (Fase 01, Etapa 2):
+- **Hoje** (Fase 01, Etapas 2 e 3):
   - `_layout.tsx`: providers, `SessionProvider`, splash (espera a sessão guardada), ErrorBoundary e as rotas protegidas;
   - `(auth)/`: entrada, criar-conta e esqueci-senha;
+  - `(app)/_layout.tsx`: pelo servidor, mostra a conta desativada (exclusão agendada), o `onboarding` (perfil incompleto) ou as abas, com `dados-conta` e `excluir-conta` por cima delas;
   - `(app)/(tabs)/`: as cinco abas (Início, Cursos, Certificados, Notificações e Perfil), com a barra do design feita com as abas personalizáveis do Expo Router (`expo-router/ui`);
   - `nova-senha.tsx` (link do e-mail), `+native-intent.tsx` (manda os links de login para `/`), `dev/` (diagnóstico e peças, só em development) e `+not-found.tsx`.
   - As pilhas estão sem cabeçalho: as telas do design trazem o próprio topo.
-- **Rotas protegidas** (`Stack.Protected`, no `_layout.tsx` da raiz): `(auth)` sem conta; `(app)` com conta ou no modo visitante; `nova-senha` só depois do link de nova senha; `dev` fora durante a recuperação. Essa proteção é só de navegação; quem protege o dado é o RLS no banco.
+- **Rotas protegidas** (`Stack.Protected`, no `_layout.tsx` da raiz): `(auth)` sem conta; `(app)` com conta ou no modo visitante; `nova-senha` só depois do link de nova senha; `dev` fora durante a recuperação. Dentro do `(app)`, a mesma ideia com o perfil e a exclusão (`src/app/(app)/_layout.tsx`). Essa proteção é só de navegação; quem protege o dado é o RLS no banco.
 
 ### `src/screens/`: telas
 
@@ -250,7 +252,7 @@ As travas automáticas. Ver a seção 9.8.
 - **Estrutura:** uma pasta por tela, com `index.tsx` exportando `XxxScreen`. Peças que só aquela tela usa ficam em `screens/Xxx/components/`.
 - **O que não entra:** chamada direta ao Supabase (a tela usa os hooks da feature), regra de negócio e texto solto (a tela usa `t()`).
 - **Nomes:** PascalCase em português: `screens/Perfil/`, `screens/MeusConteudos/`.
-- **Hoje:** `Entrada/` (com `components/Cabecalho.tsx`), `CriarConta/`, `EsqueciSenha/` e `NovaSenha/`; as abas `Inicio/`, `Cursos/`, `Certificados/`, `Notificacoes/` e `Perfil/`, provisórias até as próximas etapas; e as técnicas `Diagnostico/`, `Pecas/` e `NaoEncontrado/`.
+- **Hoje:** `Entrada/` (com `components/Cabecalho.tsx`), `CriarConta/`, `EsqueciSenha/` e `NovaSenha/`; `Onboarding/`, `Perfil/` (com `components/CartaoPlanos.tsx`), `DadosConta/` (com os formulários do certificado e do perfil), `ExcluirConta/` e `ContaDesativada/`; as abas `Inicio/`, `Cursos/`, `Certificados/` e `Notificacoes/`, provisórias até as próximas etapas; e as técnicas `Diagnostico/`, `Pecas/` e `NaoEncontrado/`.
 
 ### `src/features/`: assuntos do Foca
 
@@ -276,7 +278,7 @@ As travas automáticas. Ver a seção 9.8.
   - Feature não importa tela nem rota.
   - Só as features importam o cliente do Supabase (`@/lib/supabase`). O lint barra nos outros lugares.
   - Regra de negócio (preço, acesso, janela da turma, quem pode o quê) não mora aqui, e sim no servidor. A feature busca e exibe.
-- **Hoje:** `auth/` (login por e-mail, sessão, modo visitante e links dos e-mails; ver o `README.md` dela) e `diagnostico/`, a feature técnica que confere a conexão com o Supabase.
+- **Hoje:** `auth/` (login por e-mail, sessão, modo visitante e links dos e-mails), `perfil/` (perfil, onboarding, foto, ofertas de plano e exclusão de conta) e `diagnostico/`, a feature técnica que confere a conexão com o Supabase.
 
 ### `src/components/`: peças genéricas
 
@@ -288,9 +290,10 @@ As travas automáticas. Ver a seção 9.8.
   - Todo elemento tocável tem `accessibilityLabel` e `testID`.
   - Um arquivo quando cabe num arquivo (`Button.tsx` + `Button.test.tsx`). Vira pasta (`Button/index.tsx`, `Button/index.ios.tsx`) só quando crescer ou tiver versão por plataforma.
   - Antes de criar uma peça, procure se já existe.
-- **Hoje** (Fase 01, Etapa 1): as peças do novo design.
+- **Hoje** (Fase 01, Etapas 1 a 3): as peças do novo design.
   - Base: `Text` (display, title, heading, subtitle, body, label e caption), `Button` (primary, secondary, cta, contrast, soft e ghost; tamanhos md e sm; ícones), `Icon` (Ionicons, do `@expo/vector-icons`), `Screen`, `Loading` e `ErrorView`.
-  - Campos e escolhas: `TextField`, `SearchField`, `Chip`, `Badge` e `SegmentedTabs`.
+  - Campos e escolhas: `TextField` (com `trailing`), `SearchField`, `Chip`, `Badge`, `SegmentedTabs`, `OptionCard` e `IconButton`.
+  - Navegação: `TabBarButton` (botão da barra de abas) e `ComingSoon` (aba provisória).
   - Conteúdo: `Card`, `PosterCard`, `HorizontalList`, `SectionHeader`, `ListItem`, `Avatar`, `ProgressBar`/`SegmentedProgress`, `Countdown` e `Mascot`.
   - Modais: `Sheet` e `Dialog` desenham só a moldura; quem apresenta é a rota (`presentation: 'formSheet'` ou `'transparentModal'` do Expo Router), sem lib de bottom sheet.
   - Para conferir no aparelho: a rota `/dev/pecas`, que só existe na variante `development` (`Stack.Protected` em `src/app/dev/_layout.tsx`).
@@ -454,7 +457,7 @@ Entram depois, com a primeira tela que precisar: react-hook-form (formulários, 
 | Preferência guardada no aparelho | `src/storage/` |
 | Tipo usado por várias features, ou gerado do banco | `src/types/` |
 | Imagem, ícone, fonte, som | `assets/` (nunca Base64) |
-| Mudança no banco | foca-app, enquanto a `supabase/` estiver inativa |
+| Mudança no banco | foca-app, enquanto a `supabase/` estiver inativa; o que uma tela espera e ainda não existe vai antes para `docs/pendencias-servidor.md` |
 | Regra de negócio (preço, acesso, prazo, permissão) | Servidor (view, RPC ou função), nunca no app |
 | Teste de uma peça | Ao lado dela: `X.test.ts(x)` |
 | Teste de várias partes juntas | `__tests__/` |
@@ -574,7 +577,7 @@ app ──► screens ──► features ──► components ──► theme ·
 |---|---|---|
 | Login com o Google e com a Apple | `features/auth` | Fora por enquanto (decisão do Miguel de 14/12/2026) |
 | Telas da v2 (foca-mobile) | `screens/` e `features/`; tokens conferidos com o `theme/` | Fase de migração |
-| Formulários longos | react-hook-form + zod, dentro da feature. Os do login (até 4 campos) usam estado simples e as funções de validação testadas de `features/auth/utils.ts` | Com o onboarding e os dados da conta (Fase 01, Etapa 3) |
+| Formulários longos | react-hook-form, com as regras de cada campo vindas das funções testadas da feature (`rules.validate`); o zod entra quando um formulário pedir um esquema inteiro. Os do login e o onboarding (passo a passo) usam estado simples. Em uso nos dados pessoais (Fase 01, Etapa 3) | Já em uso |
 | Notificações push | `features/notificacoes` + `expo-notifications`; o que for nativo, em `plugins/` ou `modules/` | Fase própria |
 | Compras nas lojas (Google Play e Apple) | `features/compras` | Fase própria |
 | Player das aulas | `features/aulas` | Fase de migração |
@@ -609,3 +612,4 @@ app ──► screens ──► features ──► components ──► theme ·
 - **14/12/2026 (Miguel, depois da Etapa 3):** modelo do tema escuro em `src/theme/themes.ts`, com os mesmos nomes de uso do claro e as cores vazias para o Miguel escolher. O app continua só claro até as cores serem escolhidas e o modo escuro ser ligado (seção 5).
 - **14/12/2026 (Fase 01, Etapa 1):** tokens e peças do novo design; fontes da marca embutidas; `@expo/vector-icons` para os ícones; rota `/dev/pecas` só em development; modais desenhados por `Sheet`/`Dialog` e apresentados pelo Expo Router, sem lib de bottom sheet.
 - **14/12/2026 (Fase 01, Etapa 2):** login por e-mail com `features/auth`, modo visitante, rotas protegidas `(auth)`/`(app)`/`nova-senha` e abas com `expo-router/ui`; o diagnóstico saiu do `/` para `/dev/diagnostico`. O login com o Google e com a Apple ficou fora por enquanto (Miguel).
+- **15/12/2026 (Fase 01, Etapa 3):** `features/perfil` (onboarding pelo `onboarding_deve_mostrar`, dados pessoais com react-hook-form, foto com `expo-image-picker` + `expo-image-manipulator` + `expo-file-system`, exclusão de conta com prazo); o plano atual fica oculto até o foca-app ter a porta do aluno (Miguel); `docs/pendencias-servidor.md` criado.

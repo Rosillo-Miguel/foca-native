@@ -105,6 +105,16 @@ export function createAppConfig(variant: AppVariant): ExpoConfig {
       // Idioma do aparelho (src/locale/). Opções padrão: a lista de idiomas para a escolha por
       // app nas configurações do sistema entra quando houver um segundo idioma.
       'expo-localization',
+      // Foto do perfil (src/features/perfil/avatar.ts): os textos que o iPhone mostra ao pedir
+      // acesso às fotos e à câmera. Sem microfone: o app não grava vídeo.
+      [
+        'expo-image-picker',
+        {
+          photosPermission: 'O Foca usa as suas fotos para você escolher a foto do perfil.',
+          cameraPermission: 'O Foca usa a câmera para você tirar a foto do perfil.',
+          microphonePermission: false,
+        },
+      ],
       // Fontes da marca, embutidas no build (src/theme/tokens.ts, fontFamily). No iOS, o nome da
       // família vem de dentro do arquivo ("UNCAGE" e "Mozilla Text"). No Android, o nome é o que
       // está aqui, por isso repete o do iOS: o mesmo nome vale nos dois sistemas, e o peso

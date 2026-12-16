@@ -168,22 +168,35 @@ A memória da rodada (`docs/memoria/2026-12-14-fase-01-telas.md`) é atualizada 
 
 ## Etapa 3: onboarding e Perfil
 
+> Ajustada em 15/12/2026 com as decisões do Miguel durante a etapa: o plano atual fica oculto
+> (o aluno não tem porta para ler o plano vigente); a exclusão segue o fluxo novo do servidor; a
+> foto do perfil entra; a Central de ajuda abre a página do site.
+
 1. **`features/perfil`:**
-   - perfil da sessão (`onboarding_deve_mostrar`, nome, e-mail e avatar);
-   - `categorias`;
+   - perfil da sessão (`onboarding_deve_mostrar`, nome, e-mail, documento e avatar), com
+     `reparar_perfil_proprio` quando a linha falta;
+   - `categorias` e `usuario_areas`;
    - `completar_perfil`, `adiar_onboarding`, `registrar_onboarding_visto` e `atualizar_perfil`;
-   - assinatura vigente e planos (`assinaturas` + `planos`, `planos_seteplay`).
+   - nome no certificado e CPF (gravados em `usuarios`, o CPF só quando ainda não há documento);
+   - planos à venda (`planos_seteplay`). **O plano atual não**: a `assinatura_vigente_de` é só
+     `service_role`, e a porta do aluno vai para `docs/pendencias-servidor.md`;
+   - foto (`expo-image-picker`, `expo-image-manipulator` e `expo-file-system`, bucket `avatares`);
+   - exclusão de conta com prazo (`minha_exclusao`, `solicitar_minha_exclusao` e
+     `recuperar_minha_conta`), e não a Edge `excluir-conta`, que é só dos apps antigos.
 2. **Onboarding (`screens/Onboarding`)** com os 3 passos do design:
-   - aparece quando o servidor diz `onboarding_deve_mostrar`;
-   - formulário com react-hook-form + zod (se aprovados);
-   - máscara do WhatsApp só na exibição.
+   - aparece quando o servidor diz `onboarding_deve_mostrar` (`src/app/(app)/_layout.tsx`);
+   - passo a passo com estado simples; máscara do WhatsApp só na exibição.
 3. **Perfil (`screens/Perfil`):**
    - cartão com avatar, nome e e-mail;
-   - Seu plano: selo, renovação e planos de upgrade com o preço vindo do servidor. O toque abre o paywall, sem comprar;
-   - Conta: Minhas compras, que abre a lista de compras da Etapa 4, e Dados pessoais e conta;
-   - Ajuda: Central de ajuda, preferências de notificação e Sair da conta.
-4. **Dados pessoais (`screens/DadosConta`):** nome, nome no certificado, documento, telefone, áreas e excluir conta (função `excluir-conta`, com confirmação dupla).
-5. **Testes** de api, das telas e do fluxo do onboarding (escolher, pular e concluir).
+   - ofertas de plano com certificado, com o preço do servidor (só exibe);
+   - Conta: Minhas compras (por enquanto, a aba Cursos) e Dados pessoais e conta;
+   - Ajuda: Central de ajuda (página do site), Notificações e Sair da conta.
+4. **Dados pessoais (`screens/DadosConta`):** foto, nome no certificado e CPF, tipo, áreas e
+   WhatsApp (react-hook-form), e-mail e o caminho para excluir a conta.
+5. **Exclusão:** `screens/ExcluirConta` (bloqueios, o que se perde, EXCLUIR e a espera do servidor)
+   e `screens/ContaDesativada` (recuperar ou sair).
+6. **Testes** de api e utils, e o fluxo pelo roteador (onboarding concluir, errar e pular; conta
+   desativada; Perfil; dados; exclusão).
 
 ⏸️ **PARADA 3.**
 

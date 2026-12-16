@@ -1,11 +1,37 @@
 import { Stack } from 'expo-router';
 
-// A área do app (conta ou visitante). As abas ficam no grupo (tabs); as telas que abrem por cima
-// delas (curso, certificado, modais) entram aqui nas próximas etapas.
+import { useSession } from '@/features/auth';
+import { useMinhaExclusaoQuery, usePerfilQuery } from '@/features/perfil';
+
+// A área do app (conta ou visitante). Quem decide o que aparece é o servidor:
+// - exclusão agendada (minha_exclusao): só a tela de conta desativada, porque a API recusa o
+//   resto até a conta voltar;
+// - onboarding_deve_mostrar (perfil): o onboarding em 3 passos, até concluir ou pular;
+// - senão, as abas e as telas que abrem por cima delas.
+// O visitante não tem perfil nem exclusão: vai direto às abas. Enquanto o perfil carrega, as abas
+// aparecem; se o servidor pedir o onboarding, as rotas protegidas levam até ele.
 export default function AppLayout() {
+  const { session } = useSession();
+  const usuarioId = session?.user.id ?? null;
+  const exclusao = useMinhaExclusaoQuery(usuarioId);
+  const perfil = usePerfilQuery(usuarioId);
+
+  const desativada = exclusao.data !== undefined && exclusao.data.estado !== 'nenhuma';
+  const onboarding = !desativada && perfil.data?.onboardingDeveMostrar === true;
+
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" />
+      <Stack.Protected guard={desativada}>
+        <Stack.Screen name="conta-desativada" />
+      </Stack.Protected>
+      <Stack.Protected guard={onboarding}>
+        <Stack.Screen name="onboarding" />
+      </Stack.Protected>
+      <Stack.Protected guard={!desativada && !onboarding}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="dados-conta" />
+        <Stack.Screen name="excluir-conta" />
+      </Stack.Protected>
     </Stack>
   );
 }

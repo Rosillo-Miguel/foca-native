@@ -22,7 +22,67 @@ export const supabase = {
   },
   from: jest.fn(),
   rpc: jest.fn(),
+  storage: { from: jest.fn() },
 };
+
+// --- Tabelas, RPCs e Storage -----------------------------------------------------------------
+// Cada tabela, RPC e bucket responde o que o teste combinou com mockTable, mockRpc e
+// mockStorage; sem combinação, responde vazio e sem erro. As consultas ficam registradas em
+// queryCalls, para o teste conferir filtros e gravações.
+
+type Resposta = { data: unknown; error: unknown };
+
+const tabelas = new Map<string, Resposta[]>();
+const rpcs = new Map<string, Resposta[]>();
+const buckets = new Map<string, Record<string, Resposta>>();
+
+export type QueryCall = { table: string; calls: { method: string; args: unknown[] }[] };
+export const queryCalls: QueryCall[] = [];
+
+const VAZIO: Resposta = { data: null, error: null };
+
+// Combina a resposta da próxima consulta à tabela (várias chamadas = respostas em fila; a última
+// fica valendo para as seguintes).
+export function mockTable(table: string, ...respostas: Resposta[]) {
+  tabelas.set(table, respostas);
+}
+
+export function mockRpc(nome: string, ...respostas: Resposta[]) {
+  rpcs.set(nome, respostas);
+}
+
+export function mockStorage(bucket: string, metodos: Record<string, Resposta>) {
+  buckets.set(bucket, metodos);
+}
+
+function proxima(fila: Resposta[] | undefined): Resposta {
+  if (!fila || fila.length === 0) return VAZIO;
+  return fila.length > 1 ? (fila.shift() as Resposta) : (fila[0] as Resposta);
+}
+
+// O construtor de consulta do supabase-js: todo método devolve ele mesmo, e ele pode ser
+// esperado (await) como uma Promise.
+function construtor(table: string) {
+  const registro: QueryCall = { table, calls: [] };
+  queryCalls.push(registro);
+  let resposta: Resposta | null = null;
+  const pegar = () => (resposta ??= proxima(tabelas.get(table)));
+  const alvo: Record<string, unknown> = {
+    then: (ok: (valor: Resposta) => unknown, falha: (erro: unknown) => unknown) =>
+      Promise.resolve(pegar()).then(ok, falha),
+  };
+  const proxy: Record<string, unknown> = new Proxy(alvo, {
+    get(objeto, metodo: string) {
+      if (metodo in objeto) return objeto[metodo];
+      return (...args: unknown[]) => {
+        registro.calls.push({ method: metodo, args });
+        if (metodo === 'maybeSingle' || metodo === 'single') return Promise.resolve(pegar());
+        return proxy;
+      };
+    },
+  });
+  return proxy;
+}
 
 // Dispara um evento de login para quem ouve o onAuthStateChange (o SessionProvider).
 export function emitAuthEvent(event: string, session: Session | null) {
@@ -57,6 +117,21 @@ export function resetSupabaseMock() {
   supabase.auth.onAuthStateChange.mockImplementation((listener: AuthListener) => {
     listeners.add(listener);
     return { data: { subscription: { unsubscribe: () => listeners.delete(listener) } } };
+  });
+  tabelas.clear();
+  rpcs.clear();
+  buckets.clear();
+  queryCalls.length = 0;
+  supabase.from.mockImplementation((table: string) => construtor(table));
+  supabase.rpc.mockImplementation((nome: string) => Promise.resolve(proxima(rpcs.get(nome))));
+  supabase.storage.from.mockImplementation((bucket: string) => {
+    const metodos = buckets.get(bucket) ?? {};
+    return new Proxy(
+      {},
+      {
+        get: (_objeto, metodo: string) => jest.fn(() => Promise.resolve(metodos[metodo] ?? VAZIO)),
+      },
+    );
   });
   for (const nome of [
     'signInWithPassword',
