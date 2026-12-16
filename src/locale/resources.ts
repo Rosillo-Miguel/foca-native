@@ -1,4 +1,5 @@
 import auth from './locales/pt-BR/auth.json';
+import catalogo from './locales/pt-BR/catalogo.json';
 import common from './locales/pt-BR/common.json';
 import dev from './locales/pt-BR/dev.json';
 import diagnostico from './locales/pt-BR/diagnostico.json';
@@ -9,7 +10,7 @@ import perfil from './locales/pt-BR/perfil.json';
 // aqui. Idioma novo (ex.: es-MX) é uma pasta nova em locales/ com os mesmos arquivos, registrada
 // aqui também; a lista de idiomas suportados sai daqui.
 export const resources = {
-  'pt-BR': { auth, common, dev, diagnostico, errors, perfil },
+  'pt-BR': { auth, catalogo, common, dev, diagnostico, errors, perfil },
 } as const;
 
 export type Language = keyof typeof resources;

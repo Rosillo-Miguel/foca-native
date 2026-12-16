@@ -209,7 +209,8 @@ export type PlanoOferta = {
   certificadoIncluso: boolean;
 };
 
-export type PlataformaLoja = 'play' | 'apple';
+// Os nomes que o servidor usa em plano_plataformas.plataforma (STORE_PLATFORM, de @/env).
+export type PlataformaLoja = 'google_play' | 'apple';
 
 // Os planos à venda nesta loja, com o preço que o servidor guarda. Só exibe: a compra fica para
 // a fase de compras.

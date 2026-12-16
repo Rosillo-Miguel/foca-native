@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Platform } from 'react-native';
 
+import { STORE_PLATFORM } from '@/env';
 import { STALE } from '@/lib/queryClient';
 
 import {
@@ -69,10 +69,9 @@ export function useAvatarUrlQuery(avatarPath: string | null) {
 
 // Os planos da loja do aparelho (Google Play no Android, App Store no iPhone).
 export function usePlanosOfertaQuery() {
-  const plataforma = Platform.OS === 'ios' ? 'apple' : 'play';
   return useQuery({
-    queryKey: perfilKeys.planos(plataforma),
-    queryFn: () => fetchPlanosOferta(plataforma),
+    queryKey: perfilKeys.planos(STORE_PLATFORM),
+    queryFn: () => fetchPlanosOferta(STORE_PLATFORM),
     staleTime: STALE.HOURS.ONE,
   });
 }

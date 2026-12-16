@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, shadow, spacing, useTheme } from '@/theme';
@@ -17,18 +17,22 @@ export type SheetProps = {
 };
 
 // Folha que sobe de baixo: a alça no topo e o conteúdo com a margem da área segura.
+// É uma View, não uma ScrollView: a rota usa sheetAllowedDetents 'fitToContents', e a folha
+// mede a altura do conteúdo. Uma ScrollView sem altura fixa ficaria com altura zero.
 export function Sheet({ children, testID }: SheetProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <ScrollView
+    <View
       testID={testID}
-      style={{ backgroundColor: theme.colors.background }}
-      contentContainerStyle={[styles.sheet, { paddingBottom: insets.bottom + spacing.xl }]}
+      style={[
+        styles.sheet,
+        { backgroundColor: theme.colors.background, paddingBottom: insets.bottom + spacing.xl },
+      ]}
     >
       <View style={[styles.alca, { backgroundColor: theme.colors.border }]} />
       {children}
-    </ScrollView>
+    </View>
   );
 }
 
@@ -38,11 +42,13 @@ export type DialogProps = {
   onClose?: () => void;
   // Fecha também ao tocar no véu, fora do cartão.
   onDismiss?: () => void;
+  // 'brand': o cartão marinho do paywall do FocaFlix.
+  tone?: 'light' | 'brand';
   testID?: string;
 };
 
 // Cartão centralizado sobre o véu escuro (os modais "Mandou bem!" e o paywall).
-export function Dialog({ children, onClose, onDismiss, testID }: DialogProps) {
+export function Dialog({ children, onClose, onDismiss, tone = 'light', testID }: DialogProps) {
   const theme = useTheme();
   const { t } = useTranslation(['common']);
   return (
@@ -58,7 +64,10 @@ export function Dialog({ children, onClose, onDismiss, testID }: DialogProps) {
       <View
         testID={testID}
         accessibilityViewIsModal
-        style={[styles.dialog, { backgroundColor: theme.colors.background }]}
+        style={[
+          styles.dialog,
+          { backgroundColor: tone === 'brand' ? theme.colors.primary : theme.colors.background },
+        ]}
       >
         {children}
         {onClose ? (
@@ -68,9 +77,15 @@ export function Dialog({ children, onClose, onDismiss, testID }: DialogProps) {
             accessibilityRole="button"
             accessibilityLabel={t('common:close')}
             hitSlop={spacing.sm}
-            style={[styles.fechar, { backgroundColor: theme.colors.surfaceMuted }]}
+            style={[
+              styles.fechar,
+              {
+                backgroundColor:
+                  tone === 'brand' ? theme.colors.primaryStrong : theme.colors.surfaceMuted,
+              },
+            ]}
           >
-            <Icon name="close" size={22} color="textStrong" />
+            <Icon name="close" size={22} color={tone === 'brand' ? 'onPrimary' : 'textStrong'} />
           </Pressable>
         ) : null}
       </View>

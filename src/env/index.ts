@@ -34,6 +34,13 @@ export const OS_VERSION = String(Platform.Version);
 export const IS_IOS = Platform.OS === 'ios';
 export const IS_ANDROID = Platform.OS === 'android';
 
+// A loja do aparelho, com os nomes que o servidor usa. São duas grafias, e cada porta pede uma:
+// - STORE_PLATFORM: a coluna plano_plataformas.plataforma (planos_seteplay, oferta_focaflix e
+//   popup_focaflix). Com outro valor, o servidor não acha o plano e devolve a lista vazia;
+// - STORE_CHANNEL: a referência dos eventos (registrar_evento), igual à do PWA.
+export const STORE_PLATFORM: 'google_play' | 'apple' = IS_IOS ? 'apple' : 'google_play';
+export const STORE_CHANNEL: 'play' | 'apple' = IS_IOS ? 'apple' : 'play';
+
 // O código foi montado em modo de desenvolvimento (avisos, recarga rápida). Independe da
 // variante: um build de produção rodando no Metro também é IS_DEV.
 export const IS_DEV = __DEV__;

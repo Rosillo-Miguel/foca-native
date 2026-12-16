@@ -237,10 +237,10 @@ As travas automáticas. Ver a seção 9.8.
   export { PerfilScreen as default } from '@/screens/Perfil';
   ```
 
-- **Hoje** (Fase 01, Etapas 2 e 3):
+- **Hoje** (Fase 01, Etapas 2 a 4):
   - `_layout.tsx`: providers, `SessionProvider`, splash (espera a sessão guardada), ErrorBoundary e as rotas protegidas;
   - `(auth)/`: entrada, criar-conta e esqueci-senha;
-  - `(app)/_layout.tsx`: pelo servidor, mostra a conta desativada (exclusão agendada), o `onboarding` (perfil incompleto) ou as abas, com `dados-conta` e `excluir-conta` por cima delas;
+  - `(app)/_layout.tsx`: pelo servidor, mostra a conta desativada (exclusão agendada), o `onboarding` (perfil incompleto) ou as abas, com `dados-conta`, `excluir-conta` e `catalogo-focaflix` por cima delas, o paywall `focaflix` (`transparentModal`) e os sheets `congresso/[id]` e `curso-sem-turma/[id]` (`formSheet` com `fitToContents`);
   - `(app)/(tabs)/`: as cinco abas (Início, Cursos, Certificados, Notificações e Perfil), com a barra do design feita com as abas personalizáveis do Expo Router (`expo-router/ui`);
   - `nova-senha.tsx` (link do e-mail), `+native-intent.tsx` (manda os links de login para `/`), `dev/` (diagnóstico e peças, só em development) e `+not-found.tsx`.
   - As pilhas estão sem cabeçalho: as telas do design trazem o próprio topo.
@@ -252,7 +252,7 @@ As travas automáticas. Ver a seção 9.8.
 - **Estrutura:** uma pasta por tela, com `index.tsx` exportando `XxxScreen`. Peças que só aquela tela usa ficam em `screens/Xxx/components/`.
 - **O que não entra:** chamada direta ao Supabase (a tela usa os hooks da feature), regra de negócio e texto solto (a tela usa `t()`).
 - **Nomes:** PascalCase em português: `screens/Perfil/`, `screens/MeusConteudos/`.
-- **Hoje:** `Entrada/` (com `components/Cabecalho.tsx`), `CriarConta/`, `EsqueciSenha/` e `NovaSenha/`; `Onboarding/`, `Perfil/` (com `components/CartaoPlanos.tsx`), `DadosConta/` (com os formulários do certificado e do perfil), `ExcluirConta/` e `ContaDesativada/`; as abas `Inicio/`, `Cursos/`, `Certificados/` e `Notificacoes/`, provisórias até as próximas etapas; e as técnicas `Diagnostico/`, `Pecas/` e `NaoEncontrado/`.
+- **Hoje:** `Entrada/` (com `components/Cabecalho.tsx`), `CriarConta/`, `EsqueciSenha/` e `NovaSenha/`; `Onboarding/`, `Perfil/` (com `components/CartaoPlanos.tsx`), `DadosConta/` (com os formulários do certificado e do perfil), `ExcluirConta/` e `ContaDesativada/`; as abas `Inicio/` (com o cabeçalho, a busca e o fim "Tem muito mais") e `Cursos/`, o `CatalogoFocaflix/`, o `PaywallFocaflix/` e os sheets `CongressoSheet/` e `CursoSemTurmaSheet/`; `Certificados/` e `Notificacoes/`, provisórias até as próximas etapas; e as técnicas `Diagnostico/`, `Pecas/` e `NaoEncontrado/`.
 
 ### `src/features/`: assuntos do Foca
 
@@ -278,7 +278,7 @@ As travas automáticas. Ver a seção 9.8.
   - Feature não importa tela nem rota.
   - Só as features importam o cliente do Supabase (`@/lib/supabase`). O lint barra nos outros lugares.
   - Regra de negócio (preço, acesso, janela da turma, quem pode o quê) não mora aqui, e sim no servidor. A feature busca e exibe.
-- **Hoje:** `auth/` (login por e-mail, sessão, modo visitante e links dos e-mails), `perfil/` (perfil, onboarding, foto, ofertas de plano e exclusão de conta) e `diagnostico/`, a feature técnica que confere a conexão com o Supabase.
+- **Hoje:** `auth/` (login por e-mail, sessão, modo visitante e links dos e-mails), `perfil/` (perfil, onboarding, foto, ofertas de plano e exclusão de conta), `catalogo/` (catálogo do aluno, Top 10, Minhas compras, apostilas, documentos e as ofertas do FocaFlix) e `diagnostico/`, a feature técnica que confere a conexão com o Supabase.
 
 ### `src/components/`: peças genéricas
 
@@ -290,12 +290,12 @@ As travas automáticas. Ver a seção 9.8.
   - Todo elemento tocável tem `accessibilityLabel` e `testID`.
   - Um arquivo quando cabe num arquivo (`Button.tsx` + `Button.test.tsx`). Vira pasta (`Button/index.tsx`, `Button/index.ios.tsx`) só quando crescer ou tiver versão por plataforma.
   - Antes de criar uma peça, procure se já existe.
-- **Hoje** (Fase 01, Etapas 1 a 3): as peças do novo design.
+- **Hoje** (Fase 01, Etapas 1 a 4): as peças do novo design.
   - Base: `Text` (display, title, heading, subtitle, body, label e caption), `Button` (primary, secondary, cta, contrast, soft e ghost; tamanhos md e sm; ícones), `Icon` (Ionicons, do `@expo/vector-icons`), `Screen`, `Loading` e `ErrorView`.
-  - Campos e escolhas: `TextField` (com `trailing`), `SearchField`, `Chip`, `Badge`, `SegmentedTabs`, `OptionCard` e `IconButton`.
+  - Campos e escolhas: `TextField` (com `trailing`), `SearchField`, `Chip`, `Badge`, `SegmentedTabs`, `OptionCard`, `ActionCard` (as opções dos sheets de compra) e `IconButton`.
   - Navegação: `TabBarButton` (botão da barra de abas) e `ComingSoon` (aba provisória).
   - Conteúdo: `Card`, `PosterCard`, `HorizontalList`, `SectionHeader`, `ListItem`, `Avatar`, `ProgressBar`/`SegmentedProgress`, `Countdown` e `Mascot`.
-  - Modais: `Sheet` e `Dialog` desenham só a moldura; quem apresenta é a rota (`presentation: 'formSheet'` ou `'transparentModal'` do Expo Router), sem lib de bottom sheet.
+  - Modais: `Sheet` e `Dialog` desenham só a moldura; quem apresenta é a rota (`presentation: 'formSheet'` ou `'transparentModal'` do Expo Router), sem lib de bottom sheet. O `Sheet` é uma `View` (a folha usa `sheetAllowedDetents: 'fitToContents'` e mede o conteúdo), e o `Dialog` tem o tom `brand` (o paywall marinho).
   - Para conferir no aparelho: a rota `/dev/pecas`, que só existe na variante `development` (`Stack.Protected` em `src/app/dev/_layout.tsx`).
 
 ### `src/theme/`: visual
@@ -345,7 +345,7 @@ As travas automáticas. Ver a seção 9.8.
 ### `src/env/`: ambiente
 
 - Lê `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e valida com zod ao abrir o app. Se faltar uma variável, o erro diz qual é e onde configurar. A validação fica em `schema.ts`, em funções puras que os testes conferem, e o `index.ts` só as chama.
-- Expõe também a variante (`development`, `preview` ou `production`), a versão e o build do app, e a plataforma.
+- Expõe também a variante (`development`, `preview` ou `production`), a versão e o build do app, e a plataforma. A loja do aparelho vem com os nomes do servidor: `STORE_PLATFORM` (`google_play` ou `apple`, para os planos e as ofertas) e `STORE_CHANNEL` (`play` ou `apple`, para a referência dos eventos).
 - **Regras:**
   - `process.env` só é lido aqui; o resto do app importa de `@/env`.
   - Tudo que começa com `EXPO_PUBLIC_` vai dentro do app, e qualquer pessoa consegue ler. Por isso nunca é segredo: chave secret ou `service_role`, senha do banco e tokens só existem no servidor.
@@ -613,3 +613,4 @@ app ──► screens ──► features ──► components ──► theme ·
 - **14/12/2026 (Fase 01, Etapa 1):** tokens e peças do novo design; fontes da marca embutidas; `@expo/vector-icons` para os ícones; rota `/dev/pecas` só em development; modais desenhados por `Sheet`/`Dialog` e apresentados pelo Expo Router, sem lib de bottom sheet.
 - **14/12/2026 (Fase 01, Etapa 2):** login por e-mail com `features/auth`, modo visitante, rotas protegidas `(auth)`/`(app)`/`nova-senha` e abas com `expo-router/ui`; o diagnóstico saiu do `/` para `/dev/diagnostico`. O login com o Google e com a Apple ficou fora por enquanto (Miguel).
 - **15/12/2026 (Fase 01, Etapa 3):** `features/perfil` (onboarding pelo `onboarding_deve_mostrar`, dados pessoais com react-hook-form, foto com `expo-image-picker` + `expo-image-manipulator` + `expo-file-system`, exclusão de conta com prazo); o plano atual fica oculto até o foca-app ter a porta do aluno (Miguel); `docs/pendencias-servidor.md` criado.
+- **16/12/2026 (Fase 01, Etapa 4):** `features/catalogo` (Início, aba Cursos, Catálogo FocaFlix, paywall e sheets de compra, só com a interface). Uma Início só até a `minha_assinatura()` existir; as ofertas do FocaFlix seguem a `oferta_focaflix`; o pop-up automático segue a `popup_focaflix`, como no PWA; os cartões só abrem os sheets até a tela do curso (Miguel). A navegação dos cartões mora nas telas, porque feature não conhece rota.

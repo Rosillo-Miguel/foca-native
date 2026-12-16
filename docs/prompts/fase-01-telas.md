@@ -202,6 +202,16 @@ A memória da rodada (`docs/memoria/2026-12-14-fase-01-telas.md`) é atualizada 
 
 ## Etapa 4: Início, Cursos e Catálogo
 
+> Ajustada em 16/12/2026 com as decisões do Miguel durante a etapa:
+>
+> - uma Início só até a `minha_assinatura()` existir: o cadeado sai só com `acesso_proprio`;
+> - as ofertas do FocaFlix (cartão, faixas, barra e a opção do curso sem turma) seguem a
+>   `oferta_focaflix`;
+> - o pop-up automático segue a `popup_focaflix` e registra visto, fechado e clicado, como no PWA;
+> - até a Etapa 5, os cartões só abrem o sheet do congresso e o do curso sem turma.
+>
+> O foca-mobile não tem o FocaFlix: a referência é o PWA (`foca-app/src/lib/*.js`).
+
 1. **`features/catalogo`:**
    - catálogo do aluno pela `view_catalogo_aluno`, com as colunas listadas, agrupado por `secao`;
    - Top 10, Minhas compras (`meus_conteudos_aba`), Apostilas, Documentos e Congressos (`tipo='congresso'`);

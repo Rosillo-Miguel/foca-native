@@ -141,8 +141,8 @@ it('fetchPlanosOferta traduz os planos da loja', async () => {
     ],
     error: null,
   });
-  const planos = await fetchPlanosOferta('play');
-  expect(supabase.rpc).toHaveBeenCalledWith('planos_seteplay', { p_plataforma: 'play' });
+  const planos = await fetchPlanosOferta('google_play');
+  expect(supabase.rpc).toHaveBeenCalledWith('planos_seteplay', { p_plataforma: 'google_play' });
   expect(planos).toEqual([
     {
       nome: 'SetePlay Anual',

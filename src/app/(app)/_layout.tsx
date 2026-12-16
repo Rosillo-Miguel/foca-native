@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 
 import { useSession } from '@/features/auth';
 import { useMinhaExclusaoQuery, usePerfilQuery } from '@/features/perfil';
+import { radius } from '@/theme';
 
 // A área do app (conta ou visitante). Quem decide o que aparece é o servidor:
 // - exclusão agendada (minha_exclusao): só a tela de conta desativada, porque a API recusa o
@@ -31,7 +32,24 @@ export default function AppLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="dados-conta" />
         <Stack.Screen name="excluir-conta" />
+        <Stack.Screen name="catalogo-focaflix" />
+        {/* O paywall é um cartão sobre o véu: a tela de trás continua visível. */}
+        <Stack.Screen
+          name="focaflix"
+          options={{ presentation: 'transparentModal', animation: 'fade' }}
+        />
+        <Stack.Screen name="congresso/[id]" options={FOLHA} />
+        <Stack.Screen name="curso-sem-turma/[id]" options={FOLHA} />
       </Stack.Protected>
     </Stack>
   );
 }
+
+// Os sheets de compra sobem de baixo com a altura do conteúdo. A alça é desenhada pelo Sheet
+// (src/components/Sheet.tsx), igual no Android e no iOS.
+const FOLHA = {
+  presentation: 'formSheet',
+  sheetAllowedDetents: 'fitToContents',
+  sheetGrabberVisible: false,
+  sheetCornerRadius: radius['2xl'],
+} as const;
