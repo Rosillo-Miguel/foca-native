@@ -28,6 +28,11 @@ import {
   useCursoQuery,
   useMateriaisQuery,
 } from '@/features/aulas';
+import {
+  certificadoErrorKey,
+  faltaIdentidade,
+  useSolicitarPeloPlanoMutation,
+} from '@/features/certificados';
 import { opacity, spacing } from '@/theme';
 
 import { AreaDoPlayer } from './components/AreaDoPlayer';
@@ -74,7 +79,7 @@ function Voltar() {
 type CursoComContaProps = { conteudoId: string; usuarioId: string };
 
 function CursoComConta({ conteudoId, usuarioId }: CursoComContaProps) {
-  const { t } = useTranslation(['aulas']);
+  const { t } = useTranslation(['aulas', 'certificados', 'errors']);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const curso = useCursoQuery(conteudoId);
@@ -82,6 +87,7 @@ function CursoComConta({ conteudoId, usuarioId }: CursoComContaProps) {
   const aulas = useAulasQuery(usuarioId, conteudoId);
   const materiais = useMateriaisQuery(usuarioId, conteudoId);
   const concluir = useConcluirAulaMutation(usuarioId, conteudoId);
+  const emitir = useSolicitarPeloPlanoMutation();
   const [escolhidaId, setEscolhidaId] = useState<string | null>(null);
   const [aba, setAba] = useState<Aba>('aulas');
 
@@ -137,7 +143,23 @@ function CursoComConta({ conteudoId, usuarioId }: CursoComContaProps) {
   const dadosCurso = curso.data;
   const dadosAcesso = acesso.data;
   const certificado = certificadoDoCurso(dadosAcesso);
-  const irParaCertificados = () => router.navigate('/certificados');
+  // O botão do certificado, pelo que o servidor disse: já tem (vai à aba), emite pelo plano
+  // (emissão de verdade, com o "Certificado confirmado") ou compra (o sheet só de interface).
+  const aoCertificado = () => {
+    if (certificado === 'tem') {
+      router.navigate('/certificados');
+    } else if (certificado === 'pelo_plano') {
+      emitir.mutate(conteudoId, {
+        onSuccess: () =>
+          router.push({ pathname: '/certificado-confirmado', params: { id: conteudoId } }),
+        onError: (error) => {
+          if (faltaIdentidade(error)) router.push('/dados-conta');
+        },
+      });
+    } else {
+      router.push({ pathname: '/comprar-certificado/[id]', params: { id: conteudoId } });
+    }
+  };
 
   const marcarConcluida = (aula: Aula) => {
     const seguinte = proximaAula(lista, aula.id);
@@ -208,6 +230,11 @@ function CursoComConta({ conteudoId, usuarioId }: CursoComContaProps) {
             {t('aulas:concluirErro')}
           </Text>
         ) : null}
+        {emitir.isError ? (
+          <Text color="danger" accessibilityRole="alert" testID="curso-emitir-erro">
+            {t(certificadoErrorKey(emitir.error))}
+          </Text>
+        ) : null}
 
         <CartaoCurso
           curso={dadosCurso}
@@ -222,7 +249,8 @@ function CursoComConta({ conteudoId, usuarioId }: CursoComContaProps) {
             cargaHoraria={dadosCurso.cargaHoraria}
             certificadoAteEm={dadosAcesso.certificadoAteEm}
             formato="compacto"
-            onPress={irParaCertificados}
+            onPress={aoCertificado}
+            carregando={emitir.isPending}
             testID="curso-certificado"
           />
         ) : null}
@@ -274,7 +302,8 @@ function CursoComConta({ conteudoId, usuarioId }: CursoComContaProps) {
               cargaHoraria={dadosCurso.cargaHoraria}
               certificadoAteEm={dadosAcesso.certificadoAteEm}
               formato="destaque"
-              onPress={irParaCertificados}
+              onPress={aoCertificado}
+              carregando={emitir.isPending}
               testID="curso-certificado-destaque"
             />
             <Text variant="caption">{t('aulas:certificado.aviso')}</Text>

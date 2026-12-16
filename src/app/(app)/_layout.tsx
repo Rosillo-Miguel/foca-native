@@ -34,6 +34,9 @@ export default function AppLayout() {
         <Stack.Screen name="excluir-conta" />
         <Stack.Screen name="catalogo-focaflix" />
         <Stack.Screen name="curso/[id]" />
+        <Stack.Screen name="certificado/[id]" />
+        <Stack.Screen name="solicitar-certificado" />
+        <Stack.Screen name="consultar-certificados" />
         {/* O "Mandou bem!": cartão sobre o véu, com a tela do curso visível atrás. */}
         <Stack.Screen
           name="aula-concluida"
@@ -46,6 +49,8 @@ export default function AppLayout() {
         />
         <Stack.Screen name="congresso/[id]" options={FOLHA} />
         <Stack.Screen name="curso-sem-turma/[id]" options={FOLHA} />
+        <Stack.Screen name="comprar-certificado/[id]" options={FOLHA} />
+        <Stack.Screen name="certificado-confirmado" options={FOLHA} />
       </Stack.Protected>
     </Stack>
   );

@@ -234,11 +234,39 @@ describe('curso com conta', () => {
     expect(queryCalls.some((consulta) => consulta.table === 'progresso')).toBe(true);
   });
 
-  it('"Solicitar certificado" leva à aba Certificados', async () => {
+  it('"Solicitar certificado" à venda abre o sheet de compra (só a interface)', async () => {
     await renderRouter('./src/app', { initialUrl: '/curso/curso-1' });
 
     await fireEvent.press(await screen.findByTestId('curso-certificado-botao'));
-    expect(await screen.findByTestId('certificados')).toBeOnTheScreen();
+    expect(await screen.findByTestId('comprar-certificado')).toBeOnTheScreen();
+    expect(screen).toHavePathname('/comprar-certificado/curso-1');
+  });
+
+  it('quem assina emite pelo plano e vê o "Certificado confirmado"', async () => {
+    mockRpc('rpc_acesso_conteudo', {
+      data: [
+        {
+          ...ACESSO,
+          assinante: true,
+          motivo_acesso: 'assinatura',
+          pode_comprar_certificado: false,
+        },
+      ],
+      error: null,
+    });
+    mockRpc('solicitar_certificado_assinatura', {
+      data: { ok: true, certificado_id: 'c' },
+      error: null,
+    });
+    await renderRouter('./src/app', { initialUrl: '/curso/curso-1' });
+
+    expect(await screen.findByText('Incluído no seu plano · 3 aulas · Forense')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId('curso-certificado-botao'));
+
+    expect(supabase.rpc).toHaveBeenCalledWith('solicitar_certificado_assinatura', {
+      p_conteudo: 'curso-1',
+    });
+    expect(await screen.findByTestId('certificado-confirmado')).toBeOnTheScreen();
   });
 
   it('a aba Materiais abre o liberado e explica o bônus fechado', async () => {

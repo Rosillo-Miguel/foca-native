@@ -255,6 +255,16 @@ A memória da rodada (`docs/memoria/2026-12-14-fase-01-telas.md`) é atualizada 
 
 ## Etapa 6: Certificados
 
+> Ajustada em 16/12/2026 com as decisões do Miguel durante a etapa:
+>
+> - emitir pelo plano é de verdade (`solicitar_certificado_assinatura`), com o "Certificado
+>   confirmado" depois;
+> - "Cursos que você assistiu": os emitíveis que a pessoa começou;
+> - a compra do certificado é um sheet só de interface (`comprar-certificado/[id]`);
+> - "Ver" abre o "Certificado pronto" (prévia, Baixar PDF e Compartilhar).
+>
+> A referência é o PWA (`foca-app/src/Certificados.jsx` e as Edges).
+
 1. **`features/certificados`:**
    - seus certificados (com a nota fiscal e o bônus);
    - cursos que pode emitir (`rpc_emitiveis_pelo_plano`) e solicitar (`solicitar_certificado_assinatura`);

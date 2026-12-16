@@ -18,8 +18,8 @@ import { radius, spacing, useTheme } from '@/theme';
 
 // O "Mandou bem!" (design 14), por cima da tela do curso, a cada aula concluída (decisão do
 // Miguel de 16/12/2026). O convite para o certificado, com o prazo do servidor, só aparece
-// quando ele está à venda e a pessoa ainda não tem. "Solicitar certificado" leva à aba
-// Certificados (a solicitação entra na Etapa 6).
+// quando ele está à venda e a pessoa ainda não tem. "Solicitar certificado" troca o modal pelo
+// sheet de compra (só de interface nesta fase).
 export function AulaConcluidaScreen() {
   const { t } = useTranslation(['aulas']);
   const theme = useTheme();
@@ -66,7 +66,9 @@ export function AulaConcluidaScreen() {
           ) : null}
           <Button
             label={t('aulas:mandouBem.solicitar')}
-            onPress={() => router.navigate('/certificados')}
+            onPress={() =>
+              router.replace({ pathname: '/comprar-certificado/[id]', params: { id } })
+            }
             testID="aula-concluida-solicitar"
           />
         </>

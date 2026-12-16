@@ -21,6 +21,8 @@ A tela do curso: o conteúdo, o acesso da pessoa, as aulas, os materiais, o prog
   controles própria por cima do YouTube (`react-native-youtube-iframe` + `react-native-webview`) e
   a tela cheia em paisagem (`expo-screen-orientation`). O topo e o canto de baixo à direita ficam
   livres para a marca do YouTube, como pedem os Termos da API.
-- **Certificado:** nesta fase, os botões levam à aba Certificados (a solicitação entra na
-  Etapa 6). O "Mandou bem!" só oferece o certificado quando o servidor diz que ele está à venda e
-  a pessoa ainda não tem.
+- **Certificado** (`certificadoDoCurso`): o cartão mostra o que o servidor permite. A tela do
+  curso decide o botão: quem emite pelo plano emite de verdade (`features/certificados`), quem
+  compra abre o sheet de compra (só de interface), e quem já tem vai à aba Certificados. O "Mandou
+  bem!" só oferece o certificado quando o servidor diz que ele está à venda e a pessoa ainda não
+  tem.

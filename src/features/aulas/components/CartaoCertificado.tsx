@@ -17,8 +17,10 @@ export type CartaoCertificadoProps = {
   certificadoAteEm: string | null;
   // 'compacto': o cartão creme do topo. 'destaque': o cartão amarelo com a mascote, no fim.
   formato: 'compacto' | 'destaque';
-  // Leva à aba Certificados (a solicitação entra na Etapa 6; decisão do Miguel de 16/12/2026).
+  // A tela decide o que o botão faz (emitir pelo plano, abrir a compra ou a aba Certificados).
   onPress: () => void;
+  // A emissão pelo plano em andamento.
+  carregando?: boolean;
   testID: string;
 };
 
@@ -30,6 +32,7 @@ export function CartaoCertificado({
   certificadoAteEm,
   formato,
   onPress,
+  carregando = false,
   testID,
 }: CartaoCertificadoProps) {
   const { t } = useTranslation(['aulas']);
@@ -77,6 +80,7 @@ export function CartaoCertificado({
           label={botao}
           variant="primary"
           size={destaque ? 'md' : 'sm'}
+          loading={carregando}
           onPress={onPress}
           testID={`${testID}-botao`}
         />
