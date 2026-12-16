@@ -33,6 +33,12 @@ export default function AppLayout() {
         <Stack.Screen name="dados-conta" />
         <Stack.Screen name="excluir-conta" />
         <Stack.Screen name="catalogo-focaflix" />
+        <Stack.Screen name="curso/[id]" />
+        {/* O "Mandou bem!": cartão sobre o véu, com a tela do curso visível atrás. */}
+        <Stack.Screen
+          name="aula-concluida"
+          options={{ presentation: 'transparentModal', animation: 'fade' }}
+        />
         {/* O paywall é um cartão sobre o véu: a tela de trás continua visível. */}
         <Stack.Screen
           name="focaflix"

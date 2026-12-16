@@ -173,6 +173,7 @@ O social-app do Bluesky é um app grande em React Native e Expo, de código aber
 - **O que é:** imitações de pacotes de `node_modules`, por exemplo um `expo-sqlite/kv-store` em memória. O Jest usa sozinho quando o caminho bate com o nome do pacote.
 - **Regra:** todo mock começa com um comentário dizendo por que existe.
 - **Não entra:** mock de módulo nosso, que fica em `jest/mocks/`.
+- **Hoje:** `expo-constants`, `expo-network`, `expo-sqlite`, `react-native-youtube-iframe` (o player, que no Jest não tem WebView; guarda as props para o teste fazer o vídeo terminar) e `expo-screen-orientation` (girar a tela).
 
 ### `patches/`
 
@@ -237,10 +238,10 @@ As travas automáticas. Ver a seção 9.8.
   export { PerfilScreen as default } from '@/screens/Perfil';
   ```
 
-- **Hoje** (Fase 01, Etapas 2 a 4):
+- **Hoje** (Fase 01, Etapas 2 a 5):
   - `_layout.tsx`: providers, `SessionProvider`, splash (espera a sessão guardada), ErrorBoundary e as rotas protegidas;
   - `(auth)/`: entrada, criar-conta e esqueci-senha;
-  - `(app)/_layout.tsx`: pelo servidor, mostra a conta desativada (exclusão agendada), o `onboarding` (perfil incompleto) ou as abas, com `dados-conta`, `excluir-conta` e `catalogo-focaflix` por cima delas, o paywall `focaflix` (`transparentModal`) e os sheets `congresso/[id]` e `curso-sem-turma/[id]` (`formSheet` com `fitToContents`);
+  - `(app)/_layout.tsx`: pelo servidor, mostra a conta desativada (exclusão agendada), o `onboarding` (perfil incompleto) ou as abas, com `dados-conta`, `excluir-conta`, `catalogo-focaflix` e `curso/[id]` por cima delas, o paywall `focaflix` e o "Mandou bem!" `aula-concluida` (`transparentModal`) e os sheets `congresso/[id]` e `curso-sem-turma/[id]` (`formSheet` com `fitToContents`);
   - `(app)/(tabs)/`: as cinco abas (Início, Cursos, Certificados, Notificações e Perfil), com a barra do design feita com as abas personalizáveis do Expo Router (`expo-router/ui`);
   - `nova-senha.tsx` (link do e-mail), `+native-intent.tsx` (manda os links de login para `/`), `dev/` (diagnóstico e peças, só em development) e `+not-found.tsx`.
   - As pilhas estão sem cabeçalho: as telas do design trazem o próprio topo.
@@ -252,7 +253,7 @@ As travas automáticas. Ver a seção 9.8.
 - **Estrutura:** uma pasta por tela, com `index.tsx` exportando `XxxScreen`. Peças que só aquela tela usa ficam em `screens/Xxx/components/`.
 - **O que não entra:** chamada direta ao Supabase (a tela usa os hooks da feature), regra de negócio e texto solto (a tela usa `t()`).
 - **Nomes:** PascalCase em português: `screens/Perfil/`, `screens/MeusConteudos/`.
-- **Hoje:** `Entrada/` (com `components/Cabecalho.tsx`), `CriarConta/`, `EsqueciSenha/` e `NovaSenha/`; `Onboarding/`, `Perfil/` (com `components/CartaoPlanos.tsx`), `DadosConta/` (com os formulários do certificado e do perfil), `ExcluirConta/` e `ContaDesativada/`; as abas `Inicio/` (com o cabeçalho, a busca e o fim "Tem muito mais") e `Cursos/`, o `CatalogoFocaflix/`, o `PaywallFocaflix/` e os sheets `CongressoSheet/` e `CursoSemTurmaSheet/`; `Certificados/` e `Notificacoes/`, provisórias até as próximas etapas; e as técnicas `Diagnostico/`, `Pecas/` e `NaoEncontrado/`.
+- **Hoje:** `Entrada/` (com `components/Cabecalho.tsx`), `CriarConta/`, `EsqueciSenha/` e `NovaSenha/`; `Onboarding/`, `Perfil/` (com `components/CartaoPlanos.tsx`), `DadosConta/` (com os formulários do certificado e do perfil), `ExcluirConta/` e `ContaDesativada/`; as abas `Inicio/` (com o cabeçalho, a busca e o fim "Tem muito mais") e `Cursos/`, o `CatalogoFocaflix/`, o `PaywallFocaflix/` e os sheets `CongressoSheet/` e `CursoSemTurmaSheet/`; o `Curso/` (com o player, a lista de aulas e os recomendados) e o `AulaConcluida/`; `Certificados/` e `Notificacoes/`, provisórias até as próximas etapas; e as técnicas `Diagnostico/`, `Pecas/` e `NaoEncontrado/`.
 
 ### `src/features/`: assuntos do Foca
 
@@ -278,7 +279,7 @@ As travas automáticas. Ver a seção 9.8.
   - Feature não importa tela nem rota.
   - Só as features importam o cliente do Supabase (`@/lib/supabase`). O lint barra nos outros lugares.
   - Regra de negócio (preço, acesso, janela da turma, quem pode o quê) não mora aqui, e sim no servidor. A feature busca e exibe.
-- **Hoje:** `auth/` (login por e-mail, sessão, modo visitante e links dos e-mails), `perfil/` (perfil, onboarding, foto, ofertas de plano e exclusão de conta), `catalogo/` (catálogo do aluno, Top 10, Minhas compras, apostilas, documentos e as ofertas do FocaFlix) e `diagnostico/`, a feature técnica que confere a conexão com o Supabase.
+- **Hoje:** `auth/` (login por e-mail, sessão, modo visitante e links dos e-mails), `perfil/` (perfil, onboarding, foto, ofertas de plano e exclusão de conta), `catalogo/` (catálogo do aluno, Top 10, Minhas compras, apostilas, documentos e as ofertas do FocaFlix), `aulas/` (acesso, aulas, materiais, progresso e o player do YouTube) e `diagnostico/`, a feature técnica que confere a conexão com o Supabase.
 
 ### `src/components/`: peças genéricas
 
@@ -290,7 +291,7 @@ As travas automáticas. Ver a seção 9.8.
   - Todo elemento tocável tem `accessibilityLabel` e `testID`.
   - Um arquivo quando cabe num arquivo (`Button.tsx` + `Button.test.tsx`). Vira pasta (`Button/index.tsx`, `Button/index.ios.tsx`) só quando crescer ou tiver versão por plataforma.
   - Antes de criar uma peça, procure se já existe.
-- **Hoje** (Fase 01, Etapas 1 a 4): as peças do novo design.
+- **Hoje** (Fase 01, Etapas 1 a 5): as peças do novo design.
   - Base: `Text` (display, title, heading, subtitle, body, label e caption), `Button` (primary, secondary, cta, contrast, soft e ghost; tamanhos md e sm; ícones), `Icon` (Ionicons, do `@expo/vector-icons`), `Screen`, `Loading` e `ErrorView`.
   - Campos e escolhas: `TextField` (com `trailing`), `SearchField`, `Chip`, `Badge`, `SegmentedTabs`, `OptionCard`, `ActionCard` (as opções dos sheets de compra) e `IconButton`.
   - Navegação: `TabBarButton` (botão da barra de abas) e `ComingSoon` (aba provisória).
@@ -580,7 +581,7 @@ app ──► screens ──► features ──► components ──► theme ·
 | Formulários longos | react-hook-form, com as regras de cada campo vindas das funções testadas da feature (`rules.validate`); o zod entra quando um formulário pedir um esquema inteiro. Os do login e o onboarding (passo a passo) usam estado simples. Em uso nos dados pessoais (Fase 01, Etapa 3) | Já em uso |
 | Notificações push | `features/notificacoes` + `expo-notifications`; o que for nativo, em `plugins/` ou `modules/` | Fase própria |
 | Compras nas lojas (Google Play e Apple) | `features/compras` | Fase própria |
-| Player das aulas | `features/aulas` | Fase de migração |
+| Player das aulas | `features/aulas/components/player` (`react-native-youtube-iframe` + `react-native-webview`, com a camada de controles do foca-mobile e a tela cheia com `expo-screen-orientation`) | Em uso desde a Fase 01, Etapa 5 |
 | Fontes e ícones definitivos da marca | `assets/fonts/` e `assets/app/` | Quando os arquivos chegarem |
 | Monitoramento de erros (ex.: Sentry) | `lib/logger.ts`, já preparado | Decisão futura (conta e custo) |
 | Atualização pelo ar (EAS Update) | `app.config.ts` + `eas.json` | Decisão futura |
@@ -614,3 +615,4 @@ app ──► screens ──► features ──► components ──► theme ·
 - **14/12/2026 (Fase 01, Etapa 2):** login por e-mail com `features/auth`, modo visitante, rotas protegidas `(auth)`/`(app)`/`nova-senha` e abas com `expo-router/ui`; o diagnóstico saiu do `/` para `/dev/diagnostico`. O login com o Google e com a Apple ficou fora por enquanto (Miguel).
 - **15/12/2026 (Fase 01, Etapa 3):** `features/perfil` (onboarding pelo `onboarding_deve_mostrar`, dados pessoais com react-hook-form, foto com `expo-image-picker` + `expo-image-manipulator` + `expo-file-system`, exclusão de conta com prazo); o plano atual fica oculto até o foca-app ter a porta do aluno (Miguel); `docs/pendencias-servidor.md` criado.
 - **16/12/2026 (Fase 01, Etapa 4):** `features/catalogo` (Início, aba Cursos, Catálogo FocaFlix, paywall e sheets de compra, só com a interface). Uma Início só até a `minha_assinatura()` existir; as ofertas do FocaFlix seguem a `oferta_focaflix`; o pop-up automático segue a `popup_focaflix`, como no PWA; os cartões só abrem os sheets até a tela do curso (Miguel). A navegação dos cartões mora nas telas, porque feature não conhece rota.
+- **16/12/2026 (Fase 01, Etapa 5):** `features/aulas` e a tela do curso. O player é o do foca-mobile reescrito (camada de controles própria e tela cheia em paisagem); "Solicitar certificado" leva à aba Certificados até a Etapa 6; o "Mandou bem!" aparece a cada aula concluída e só oferece o certificado à venda; os Recomendados são cursos da mesma área, do catálogo (Miguel).

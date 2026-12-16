@@ -1,0 +1,26 @@
+# features/aulas
+
+A tela do curso: o conteúdo, o acesso da pessoa, as aulas, os materiais, o progresso e o player.
+
+- **Quem decide é o servidor** (`docs/portas.md` do foca-app):
+  - `rpc_acesso_conteudo`: se a pessoa assiste (`tem_acesso`, `motivo_acesso`), se a turma
+    encerrou (`tela`), se as aulas ainda vão estrear (`em_breve`), até quando (`data_encerramento`,
+    `dias_restantes`) e o certificado (comprado, emitido, à venda e até quando);
+  - `rpc_aulas_liberadas`: as aulas na ordem, com `liberada` (a liberação por dia da turma, a
+    compra ou a assinatura), `abre_em` e `concluida`;
+  - `rpc_materiais_liberados`: os materiais, com `liberado` e o motivo (o bônus abre com o
+    certificado).
+- **Progresso:** a aula concluída é gravada direto na tabela `progresso` (upsert com a chave
+  `usuario_id,item_id`, como no PWA; o RLS só deixa gravar a própria linha). Depois a lista de
+  aulas é lida de novo, e o `concluida` dela vem do servidor.
+- **Eventos de medida** (`registrar_evento`): `curso_aberto`, `aula_iniciada` e
+  `aula_concluida`, iguais aos do PWA, para o Painel. Falha não segura a tela.
+- **O app só apresenta** (`utils.ts`): a aula do player (a tocada, senão a primeira aberta e não
+  concluída), a próxima, os módulos, os prazos escritos e qual cartão do certificado mostrar.
+- **Player** (`components/player/`): reescrito do `PlayerFoca` do foca-mobile, com a camada de
+  controles própria por cima do YouTube (`react-native-youtube-iframe` + `react-native-webview`) e
+  a tela cheia em paisagem (`expo-screen-orientation`). O topo e o canto de baixo à direita ficam
+  livres para a marca do YouTube, como pedem os Termos da API.
+- **Certificado:** nesta fase, os botões levam à aba Certificados (a solicitação entra na
+  Etapa 6). O "Mandou bem!" só oferece o certificado quando o servidor diz que ele está à venda e
+  a pessoa ainda não tem.
