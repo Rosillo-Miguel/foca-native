@@ -20,7 +20,9 @@ A tela do curso: o conteúdo, o acesso da pessoa, as aulas, os materiais, o prog
 - **Player** (`components/player/`): reescrito do `PlayerFoca` do foca-mobile, com a camada de
   controles própria por cima do YouTube (`react-native-youtube-iframe` + `react-native-webview`) e
   a tela cheia em paisagem (`expo-screen-orientation`). O topo e o canto de baixo à direita ficam
-  livres para a marca do YouTube, como pedem os Termos da API.
+  livres para a marca do YouTube, como pedem os Termos da API. No navegador (`pnpm web`, só para
+  desenvolver), o miolo é o `MioloYoutube.web.tsx`: a mesma IFrame API, direto na página, sem
+  WebView. Os controles são os mesmos.
 - **Certificado** (`certificadoDoCurso`): o cartão mostra o que o servidor permite. A tela do
   curso decide o botão: quem emite pelo plano emite de verdade (`features/certificados`), quem
   compra abre o sheet de compra (só de interface), e quem já tem vai à aba Certificados. O "Mandou

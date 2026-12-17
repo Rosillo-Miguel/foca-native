@@ -6,15 +6,12 @@ import { AppError, toAppError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 
 import { urlDoPdf } from './api';
+import { nomeDoPdf } from './utils';
 
 // Baixar e compartilhar os arquivos do certificado, como no foca-mobile: o app baixa para o cache
 // do aparelho (expo-file-system) e abre a folha de compartilhar do sistema (expo-sharing), de
-// onde a pessoa salva nos arquivos, abre no leitor de PDF ou manda pelo WhatsApp.
-
-// O nome do arquivo do PDF, o mesmo que o PWA usa no download.
-export function nomeDoPdf(codigo: string | null): string {
-  return codigo ? `certificado-${codigo}.pdf` : 'certificado.pdf';
-}
+// onde a pessoa salva nos arquivos, abre no leitor de PDF ou manda pelo WhatsApp. No navegador
+// vale o arquivos.web.ts (o Metro escolhe pelo final do nome).
 
 async function compartilhar(arquivo: File, mimeType: string, UTI: string) {
   if (!(await Sharing.isAvailableAsync())) {

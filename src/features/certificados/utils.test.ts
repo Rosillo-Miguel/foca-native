@@ -10,6 +10,7 @@ import {
   diaMes,
   emitiveisAssistidos,
   faltaIdentidade,
+  nomeDoPdf,
   separarTituloLegado,
   tempoAte,
 } from './utils';
@@ -109,6 +110,13 @@ describe('separarTituloLegado', () => {
     ['Curso - 31/02/2025', 'Curso', null],
   ])('%s', (nome, titulo, turmaData) => {
     expect(separarTituloLegado(nome)).toEqual({ titulo, turmaData });
+  });
+});
+
+describe('arquivos', () => {
+  it('o PDF tem o nome do código', () => {
+    expect(nomeDoPdf('FOCA-1')).toBe('certificado-FOCA-1.pdf');
+    expect(nomeDoPdf(null)).toBe('certificado.pdf');
   });
 });
 

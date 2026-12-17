@@ -4,7 +4,7 @@ import * as Sharing from 'expo-sharing';
 import { mockStorage } from '../../../jest/mocks/supabase';
 import { supabase } from '@/lib/supabase';
 
-import { baixarPdf, compartilharImagem, nomeDoPdf } from './arquivos';
+import { baixarPdf, compartilharImagem } from './arquivos';
 
 // O download de verdade é do aparelho: aqui o File só devolve um arquivo no cache.
 jest.mock('expo-file-system', () => {
@@ -23,11 +23,6 @@ jest.mock('expo-file-system', () => {
 const baixar = jest.mocked(File.downloadFileAsync);
 
 describe('arquivos do certificado', () => {
-  it('o PDF tem o nome do código', () => {
-    expect(nomeDoPdf('FOCA-1')).toBe('certificado-FOCA-1.pdf');
-    expect(nomeDoPdf(null)).toBe('certificado.pdf');
-  });
-
   it('baixar o PDF: endereço assinado, cache e a folha do sistema com o tipo PDF', async () => {
     mockStorage('certificados', {
       createSignedUrl: { data: { signedUrl: 'https://assinado' }, error: null },

@@ -24,5 +24,7 @@ anterior, a consulta de outros certificados e os arquivos (PDF e imagem).
   - a contagem até o fim das aulas e os textos de erro pelo código do servidor.
 - **Arquivos** (`arquivos.ts`): o PDF é baixado do Storage por um endereço de 1 h e a imagem, da
   Edge com o token da pessoa; os dois vão para o cache (`expo-file-system`) e abrem a folha de
-  compartilhar do sistema (`expo-sharing`).
+  compartilhar do sistema (`expo-sharing`). No navegador (`pnpm web`, só para desenvolver), o
+  `arquivos.web.ts` manda os dois para a pasta de downloads. O nome do PDF (`nomeDoPdf`) fica no
+  `utils.ts`, porque as duas versões usam.
 - **Compra:** nenhuma nesta fase. O certificado à venda abre um sheet de compra que só fecha.

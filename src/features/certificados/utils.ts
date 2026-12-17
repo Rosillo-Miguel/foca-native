@@ -88,6 +88,14 @@ export function separarTituloLegado(nome: string): { titulo: string; turmaData: 
   };
 }
 
+// --- Arquivos --------------------------------------------------------------------------------
+
+// O nome do arquivo do PDF, o mesmo que o PWA usa no download. Fica aqui, e não no arquivos.ts,
+// porque as duas versões dele (a do celular e a do navegador) usam.
+export function nomeDoPdf(codigo: string | null): string {
+  return codigo ? `certificado-${codigo}.pdf` : 'certificado.pdf';
+}
+
 // --- Datas -----------------------------------------------------------------------------------
 
 function diaEmBrasilia(data: string): Date {

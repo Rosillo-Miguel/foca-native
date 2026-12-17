@@ -244,6 +244,8 @@ function Quadro({
     mostrarControles();
   };
 
+  // A faixa do meio: entre o topo, que fica com o YouTube, e a barra de baixo.
+  const faixa = { top: Math.round(h * TOPO_LIVRE), bottom: ALTURA_BARRA };
   const parte = duracao ? Math.min(1, tempo / duracao) : 0;
   const tocandoOuCarregando = estado === 'tocando' || estado === 'carregando';
   // Antes do primeiro toque, a faixa do meio deixa o toque passar: o botão grande do YouTube é o
@@ -285,12 +287,18 @@ function Quadro({
 
       <Pressable
         pointerEvents={antesDoPrimeiroToque ? 'none' : 'auto'}
-        style={[styles.faixaMeio, { top: Math.round(h * TOPO_LIVRE), bottom: ALTURA_BARRA }]}
+        style={[styles.faixaMeio, faixa]}
         onPress={() => (controlesVisiveis ? setControlesVisiveis(false) : mostrarControles())}
         accessibilityRole="button"
         accessibilityLabel={t('aulas:player.mostrarControles')}
-      >
-        {controlesVisiveis && !antesDoPrimeiroToque ? (
+      />
+
+      {/* O botão do centro fica por cima da faixa, e não dentro dela: botão dentro de botão é
+          HTML inválido no navegador (o clique podia ir para a faixa) e confunde o leitor de
+          tela. A caixa deixa passar o toque fora do botão (box-none), e a faixa continua
+          escondendo os controles. */}
+      {controlesVisiveis && !antesDoPrimeiroToque ? (
+        <View pointerEvents="box-none" style={[styles.faixaMeio, faixa]}>
           <Pressable
             onPress={alternar}
             hitSlop={spacing.sm}
@@ -307,8 +315,8 @@ function Quadro({
               color="onCta"
             />
           </Pressable>
-        ) : null}
-      </Pressable>
+        </View>
+      ) : null}
 
       {controlesVisiveis ? (
         <View style={[styles.barra, { width: larguraBarra, backgroundColor: theme.colors.scrim }]}>

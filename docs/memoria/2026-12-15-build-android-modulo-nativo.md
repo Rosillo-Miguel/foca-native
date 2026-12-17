@@ -131,8 +131,29 @@ pnpm start --localhost
 adb shell "dumpsys package br.com.cessetembro.foca.dev | grep lastUpdateTime"
 ```
 
+## 16/12: por que o Wi-Fi não funcionava
+
+O Miguel pediu para resolver o erro que obrigava a usar o cabo. Diagnóstico, sem mudança de código:
+
+- **Firewall:** as duas regras "Node.js JavaScript Runtime" (TCP e UDP) permitem a entrada em
+  todos os perfis (Domínio, Particular e Público), para `C:\program files\nodejs\node.exe`, o mesmo
+  Node que roda o Metro. Não é o firewall.
+- **Endereços:** o PC em 192.168.1.34/24 e o celular em 192.168.1.77/24, com cara de mesma rede.
+- **Do celular para o PC** (`toybox nc` pelo `adb shell`, na porta de um Metro aberto para a rede):
+  `Connection refused`. No próprio PC, o mesmo endereço respondia `packager-status:running`.
+- **A causa:** são duas redes. O PC está no Wi-Fi "Anderson" e o celular no "CESSETEMBRO 5G", cada
+  um com o seu roteador (o 192.168.1.1 do PC tem o endereço físico `e4:47:b3:…`, e o do celular,
+  `84:93:b2:…`). As duas usam a faixa 192.168.1.x, e no 192.168.1.34 da rede do celular há outro
+  aparelho (`72:b5:ea:…`, não o PC, que é `70:32:17:…`), que recusa a conexão. Em 11/12, o
+  "Host unreachable" em 192.168.1.71 era o mesmo caso, com um endereço que não existia na rede do
+  celular.
+- **A correção:** os dois no mesmo Wi-Fi e o Metro sem o `--localhost` (`docs/como-rodar.md`, "O
+  celular não carrega o app"). Se continuar recusando com os dois na mesma rede, a rede pode isolar
+  os aparelhos entre si (isolamento de clientes do roteador).
+
 ## Pendências
 
+- Conferir o Wi-Fi com o PC e o celular na mesma rede.
 - Abrir o "Foca (Dev)" com o APK de 15/12 às 13:48 e confirmar que ele abre sem o erro. Conferir a
   foto do perfil pela galeria e pela câmera.
 - Se o erro aparecer mesmo com esse APK, reabrir com o cache do Metro limpo
